@@ -78,8 +78,12 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq \
             apksigner attr brotli ccache clang ffmpeg libbrotli-dev libbz2-dev \
             libgtest-dev libprotobuf-dev libunwind-dev libpcre2-dev \
-            libzstd-dev "linux-modules-extra-$(uname -r)" lld protobuf-compiler webp
-          sudo modprobe -a erofs f2fs
+            libzstd-dev lld protobuf-compiler webp
+          # Only some kernels of the runner have these in a separate package
+          if ! sudo modprobe -a erofs f2fs; then
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq "linux-modules-extra-$(uname -r)"
+            sudo modprobe -a erofs f2fs
+          fi
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           {
