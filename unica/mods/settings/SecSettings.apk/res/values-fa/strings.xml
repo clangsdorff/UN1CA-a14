@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">سرعت انیمیشن</string>
     <string name="unica_asks_title">غیرفعال کردن ASKS</string>
     <string name="unica_device_name_title">نام دستگاه</string>
+    <string name="unica_dexopt_done">انجام شد.</string>
+    <string name="unica_dexopt_progress">%s برنامه</string>
+    <string name="unica_dexopt_summary">کدی را که در هر برنامه بیشتر استفاده می‌کنید کامپایل می‌کند تا برنامه‌ها سریع‌تر باز شوند و روان‌تر اجرا شوند. سیستم این کار را شب‌ها هنگام شارژ هم انجام می‌دهد. ممکن است تلفن تا پایان کار گرم و کند شود.</string>
+    <string name="unica_dexopt_title">بهینه‌سازی برنامه‌ها</string>
+    <string name="unica_dexopt_wait">%s برنامه، در انتظار خنک شدن یا شارژ شدن تلفن</string>
     <string name="unica_dialog_reboot_msg">برای اعمال تغییرات، راه‌اندازی مجدد لازم است.</string>
     <string name="unica_dialog_reboot_negative">الان نه</string>
     <string name="unica_dialog_reboot_positive">راه‌اندازی مجدد</string>

@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">動畫速度</string>
     <string name="unica_asks_title">禁用系統應用程式簽名檢查</string>
     <string name="unica_device_name_title">裝置名稱</string>
+    <string name="unica_dexopt_done">已完成。</string>
+    <string name="unica_dexopt_progress">%s 個應用程式</string>
+    <string name="unica_dexopt_summary">編譯各個應用程式中您最常使用的程式碼，讓應用程式開啟更快、執行更順暢。系統也會在夜間充電時進行此作業。完成前，手機可能會發熱且變慢。</string>
+    <string name="unica_dexopt_title">最佳化應用程式</string>
+    <string name="unica_dexopt_wait">%s 個應用程式，正在等待手機降溫或充電</string>
     <string name="unica_dialog_reboot_msg">請重新啟動以套用更改。</string>
     <string name="unica_dialog_reboot_negative">暫時不要</string>
     <string name="unica_dialog_reboot_positive">重新啟動</string>

@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">Скорость анимации</string>
     <string name="unica_asks_title">Отключить ASKS</string>
     <string name="unica_device_name_title">Имя устройства</string>
+    <string name="unica_dexopt_done">Готово.</string>
+    <string name="unica_dexopt_progress">Приложения: %s</string>
+    <string name="unica_dexopt_summary">Компилирует код, который вы используете чаще всего в каждом приложении, чтобы приложения открывались быстрее и работали плавнее. Система также делает это ночью во время зарядки. До завершения телефон может нагреваться и работать медленнее.</string>
+    <string name="unica_dexopt_title">Оптимизировать приложения</string>
+    <string name="unica_dexopt_wait">Приложения: %s, ожидание охлаждения или зарядки телефона</string>
     <string name="unica_dialog_reboot_msg">Для применения изменений необходима перезагрузка.</string>
     <string name="unica_dialog_reboot_negative">Не сейчас</string>
     <string name="unica_dialog_reboot_positive">Перезагрузить</string>

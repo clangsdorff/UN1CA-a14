@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">Ταχύτητα κίνησης</string>
     <string name="unica_asks_title">Απενεργοποίηση ASKS</string>
     <string name="unica_device_name_title">Όνομα συσκευής</string>
+    <string name="unica_dexopt_done">Ολοκληρώθηκε.</string>
+    <string name="unica_dexopt_progress">%s εφαρμογές</string>
+    <string name="unica_dexopt_summary">Μεταγλωττίζει τον κώδικα που χρησιμοποιείτε περισσότερο σε κάθε εφαρμογή, ώστε οι εφαρμογές να ανοίγουν πιο γρήγορα και να λειτουργούν πιο ομαλά. Το σύστημα το κάνει αυτό και τη νύχτα κατά τη φόρτιση. Το τηλέφωνο μπορεί να ζεσταθεί και να γίνει αργό μέχρι να ολοκληρωθεί.</string>
+    <string name="unica_dexopt_title">Βελτιστοποίηση εφαρμογών</string>
+    <string name="unica_dexopt_wait">%s εφαρμογές, αναμονή να κρυώσει ή να φορτίσει το τηλέφωνο</string>
     <string name="unica_dialog_reboot_msg">Για να εφαρμοστούν οι αλλαγές, απαιτείται επανεκκίνηση.</string>
     <string name="unica_dialog_reboot_negative">Όχι τώρα</string>
     <string name="unica_dialog_reboot_positive">Επανεκκίνηση</string>

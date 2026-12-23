@@ -1,4 +1,5 @@
 /application>/i
+        <service android:exported="false" android:foregroundServiceType="specialUse" android:name="io.mesalabs.unica.settings.extra.DexoptService"/>
         <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true" android:label="@string/unica_settings_title" android:name="com.android.settings.Settings$UnicaSettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

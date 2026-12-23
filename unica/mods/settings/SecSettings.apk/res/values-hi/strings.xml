@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">एनीमेशन की गति</string>
     <string name="unica_asks_title">ASKS बंद करें</string>
     <string name="unica_device_name_title">डिवाइस का नाम</string>
+    <string name="unica_dexopt_done">पूरा हुआ।</string>
+    <string name="unica_dexopt_progress">%s ऐप्स</string>
+    <string name="unica_dexopt_summary">हर ऐप का वह कोड कंपाइल करता है जिसका आप सबसे ज़्यादा इस्तेमाल करते हैं, ताकि ऐप्स तेज़ी से खुलें और आसानी से चलें। सिस्टम यह काम रात में चार्जिंग के दौरान भी करता है। पूरा होने तक फ़ोन गर्म और धीमा हो सकता है।</string>
+    <string name="unica_dexopt_title">ऐप्स ऑप्टिमाइज़ करें</string>
+    <string name="unica_dexopt_wait">%s ऐप्स, फ़ोन के ठंडा होने या चार्ज होने का इंतज़ार किया जा रहा है</string>
     <string name="unica_dialog_reboot_msg">बदलाव लागू करने के लिए रीस्टार्ट करना ज़रूरी है।</string>
     <string name="unica_dialog_reboot_negative">अभी नहीं</string>
     <string name="unica_dialog_reboot_positive">रीस्टार्ट</string>

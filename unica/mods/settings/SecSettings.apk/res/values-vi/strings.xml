@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">Tốc độ hoạt ảnh</string>
     <string name="unica_asks_title">Vô hiệu hóa ASKS</string>
     <string name="unica_device_name_title">Tên thiết bị</string>
+    <string name="unica_dexopt_done">Đã xong.</string>
+    <string name="unica_dexopt_progress">%s ứng dụng</string>
+    <string name="unica_dexopt_summary">Biên dịch mã bạn dùng nhiều nhất trong mọi ứng dụng, giúp ứng dụng mở nhanh hơn và chạy mượt hơn. Hệ thống cũng thực hiện việc này vào ban đêm khi đang sạc. Điện thoại có thể nóng lên và chậm cho đến khi hoàn tất.</string>
+    <string name="unica_dexopt_title">Tối ưu hóa ứng dụng</string>
+    <string name="unica_dexopt_wait">%s ứng dụng, đang chờ điện thoại nguội đi hoặc được sạc</string>
     <string name="unica_dialog_reboot_msg">Để áp dụng các thay đổi, cần phải khởi động lại.</string>
     <string name="unica_dialog_reboot_negative">Không phải bây giờ</string>
     <string name="unica_dialog_reboot_positive">Khởi động lại</string>

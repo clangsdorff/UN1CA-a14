@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">Animáció sebessége</string>
     <string name="unica_asks_title">ASKS letiltása</string>
     <string name="unica_device_name_title">Eszköz neve</string>
+    <string name="unica_dexopt_done">Kész.</string>
+    <string name="unica_dexopt_progress">%s alkalmazás</string>
+    <string name="unica_dexopt_summary">Lefordítja az egyes alkalmazásokban leggyakrabban használt kódot, így az alkalmazások gyorsabban nyílnak meg és gördülékenyebben futnak. A rendszer ezt éjszaka, töltés közben is elvégzi. A telefon a befejezésig felmelegedhet és lelassulhat.</string>
+    <string name="unica_dexopt_title">Alkalmazások optimalizálása</string>
+    <string name="unica_dexopt_wait">%s alkalmazás, várakozás a telefon lehűlésére vagy töltésére</string>
     <string name="unica_dialog_reboot_msg">A módosítások alkalmazásához újraindítás szükséges.</string>
     <string name="unica_dialog_reboot_negative">Nem most</string>
     <string name="unica_dialog_reboot_positive">Újraindítás</string>

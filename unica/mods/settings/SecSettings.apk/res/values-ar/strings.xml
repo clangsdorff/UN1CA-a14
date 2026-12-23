@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">سرعة الرسوم المتحركة</string>
     <string name="unica_asks_title">تعطيل ASKS</string>
     <string name="unica_device_name_title">اسم الجهاز</string>
+    <string name="unica_dexopt_done">تم.</string>
+    <string name="unica_dexopt_progress">التطبيقات: %s</string>
+    <string name="unica_dexopt_summary">يجمّع التعليمات البرمجية الأكثر استخدامًا لديك في كل تطبيق، لكي تُفتح التطبيقات أسرع وتعمل بسلاسة أكبر. يقوم النظام بذلك أيضًا ليلاً أثناء الشحن. قد ترتفع حرارة الهاتف ويصبح بطيئًا حتى انتهاء العملية.</string>
+    <string name="unica_dexopt_title">تحسين التطبيقات</string>
+    <string name="unica_dexopt_wait">التطبيقات: %s، في انتظار أن يبرد الهاتف أو يتم شحنه</string>
     <string name="unica_dialog_reboot_msg">لتطبيق التغييرات، يلزم إعادة تشغيل الهاتف.</string>
     <string name="unica_dialog_reboot_negative">ليس الآن</string>
     <string name="unica_dialog_reboot_positive">إعادة تشغيل</string>

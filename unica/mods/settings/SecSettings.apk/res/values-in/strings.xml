@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">Kecepatan animasi</string>
     <string name="unica_asks_title">Nonaktifkan ASKS</string>
     <string name="unica_device_name_title">Nama perangkat</string>
+    <string name="unica_dexopt_done">Selesai.</string>
+    <string name="unica_dexopt_progress">%s aplikasi</string>
+    <string name="unica_dexopt_summary">Mengompilasi kode yang paling sering Anda gunakan di setiap aplikasi, sehingga aplikasi terbuka lebih cepat dan berjalan lebih lancar. Sistem juga melakukannya pada malam hari saat mengisi daya. Ponsel mungkin menjadi hangat dan lambat hingga selesai.</string>
+    <string name="unica_dexopt_title">Optimalkan aplikasi</string>
+    <string name="unica_dexopt_wait">%s aplikasi, menunggu ponsel mendingin atau diisi daya</string>
     <string name="unica_dialog_reboot_msg">Untuk menerapkan perubahan, diperlukan memulai ulang.</string>
     <string name="unica_dialog_reboot_negative">Tidak sekarang</string>
     <string name="unica_dialog_reboot_positive">Mulai ulang</string>

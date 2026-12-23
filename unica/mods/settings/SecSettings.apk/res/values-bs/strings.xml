@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">Brzina animacije</string>
     <string name="unica_asks_title">Isključi ASKS</string>
     <string name="unica_device_name_title">Ime uređaja</string>
+    <string name="unica_dexopt_done">Završeno.</string>
+    <string name="unica_dexopt_progress">Aplikacije: %s</string>
+    <string name="unica_dexopt_summary">Kompajlira kod koji najviše koristite u svakoj aplikaciji, tako da se aplikacije brže otvaraju i rade glatkije. Sistem ovo radi i noću tokom punjenja. Telefon se može zagrijati i usporiti dok se ne završi.</string>
+    <string name="unica_dexopt_title">Optimiziraj aplikacije</string>
+    <string name="unica_dexopt_wait">Aplikacije: %s, čeka se da se telefon ohladi ili počne puniti</string>
     <string name="unica_dialog_reboot_msg">Da biste primijenili promjene, potrebno je ponovno pokretanje.</string>
     <string name="unica_dialog_reboot_negative">Ne sada</string>
     <string name="unica_dialog_reboot_positive">Ponovno pokreni</string>

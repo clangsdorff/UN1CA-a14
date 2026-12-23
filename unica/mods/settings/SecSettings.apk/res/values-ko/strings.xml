@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">애니메이션 속도</string>
     <string name="unica_asks_title">ASKS 비활성화</string>
     <string name="unica_device_name_title">기기 이름</string>
+    <string name="unica_dexopt_done">완료되었습니다.</string>
+    <string name="unica_dexopt_progress">앱 %s개</string>
+    <string name="unica_dexopt_summary">모든 앱에서 가장 많이 사용하는 코드를 컴파일하여 앱이 더 빠르게 열리고 더 부드럽게 실행되도록 합니다. 시스템은 밤에 충전하는 동안에도 이 작업을 수행합니다. 완료될 때까지 휴대전화가 뜨거워지고 느려질 수 있습니다.</string>
+    <string name="unica_dexopt_title">앱 최적화</string>
+    <string name="unica_dexopt_wait">앱 %s개, 휴대전화의 온도가 내려가거나 충전되기를 기다리는 중</string>
     <string name="unica_dialog_reboot_msg">변경 사항을 적용하려면 재시작해야 합니다.</string>
     <string name="unica_dialog_reboot_negative">나중에</string>
     <string name="unica_dialog_reboot_positive">재부팅</string>

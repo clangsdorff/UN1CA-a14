@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">अ‍ॅनिमेशनचा वेग</string>
     <string name="unica_asks_title">ASKS अक्षम करा</string>
     <string name="unica_device_name_title">डिव्हाइसचे नाव</string>
+    <string name="unica_dexopt_done">पूर्ण झाले.</string>
+    <string name="unica_dexopt_progress">%s ॲप्स</string>
+    <string name="unica_dexopt_summary">प्रत्येक ॲपमधील तुम्ही सर्वाधिक वापरता तो कोड कंपाइल करते, जेणेकरून ॲप्स जलद उघडतात आणि अधिक सुरळीत चालतात. सिस्टम हे रात्री चार्जिंग होत असतानाही करते. पूर्ण होईपर्यंत फोन गरम आणि धीमा होऊ शकतो.</string>
+    <string name="unica_dexopt_title">ॲप्स ऑप्टिमाइझ करा</string>
+    <string name="unica_dexopt_wait">%s ॲप्स, फोन थंड होण्याची किंवा चार्ज होण्याची प्रतीक्षा करत आहे</string>
     <string name="unica_dialog_reboot_msg">बदल लागू करण्यासाठी, रीस्टार्ट करणे आवश्यक आहे.</string>
     <string name="unica_games_spoof_title">गेम्समध्ये उच्च FPS अनलॉक करा</string>
     <string name="unica_gphotos_title">Google Photos वर अमर्यादित स्टोरेज</string>

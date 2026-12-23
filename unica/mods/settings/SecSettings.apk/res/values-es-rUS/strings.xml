@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">Velocidad de las animaciones</string>
     <string name="unica_asks_title">Desactivar ASKS</string>
     <string name="unica_device_name_title">Nombre del dispositivo</string>
+    <string name="unica_dexopt_done">Listo.</string>
+    <string name="unica_dexopt_progress">Apps: %s</string>
+    <string name="unica_dexopt_summary">Compila el código que más usas en cada app para que las apps abran más rápido y funcionen con más fluidez. El sistema también hace esto por la noche durante la carga. El teléfono puede calentarse y ponerse lento hasta que termine.</string>
+    <string name="unica_dexopt_title">Optimizar apps</string>
+    <string name="unica_dexopt_wait">Apps: %s, esperando a que el teléfono se enfríe o se cargue</string>
     <string name="unica_dialog_reboot_msg">Para poder aplicar los cambios, es necesario reiniciar.</string>
     <string name="unica_dialog_reboot_negative">Ahora no</string>
     <string name="unica_dialog_reboot_positive">Reiniciar</string>

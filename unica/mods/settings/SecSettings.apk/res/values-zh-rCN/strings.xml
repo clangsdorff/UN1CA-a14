@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">动画速度</string>
     <string name="unica_asks_title">禁用ASKS</string>
     <string name="unica_device_name_title">设备名称</string>
+    <string name="unica_dexopt_done">已完成。</string>
+    <string name="unica_dexopt_progress">%s 个应用</string>
+    <string name="unica_dexopt_summary">编译每个应用中您最常使用的代码，使应用打开更快、运行更流畅。系统也会在夜间充电时执行此操作。完成之前，手机可能会发热和变慢。</string>
+    <string name="unica_dexopt_title">优化应用</string>
+    <string name="unica_dexopt_wait">%s 个应用，正在等待手机降温或充电</string>
     <string name="unica_dialog_reboot_msg">要应用这些更改，需要重新启动。</string>
     <string name="unica_dialog_reboot_negative">以后再说</string>
     <string name="unica_dialog_reboot_positive">重启</string>

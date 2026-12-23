@@ -6,6 +6,11 @@
     <string name="unica_animation_speed_title">Animasiya sürəti</string>
     <string name="unica_asks_title">ASKS-i deaktiv et</string>
     <string name="unica_device_name_title">Cihaz adı</string>
+    <string name="unica_dexopt_done">Tamamlandı.</string>
+    <string name="unica_dexopt_progress">%s tətbiq</string>
+    <string name="unica_dexopt_summary">Hər tətbiqdə ən çox istifadə etdiyiniz kodu kompilyasiya edir ki, tətbiqlər daha sürətli açılsın və daha rəvan işləsin. Sistem bunu gecələr şarj zamanı da edir. Proses bitənə qədər telefon qıza və yavaşlaya bilər.</string>
+    <string name="unica_dexopt_title">Tətbiqləri optimallaşdır</string>
+    <string name="unica_dexopt_wait">%s tətbiq, telefonun soyuması və ya şarj olması gözlənilir</string>
     <string name="unica_dialog_reboot_msg">Dəyişiklikləri tətbiq etmək üçün yenidən başlatma tələb olunur.</string>
     <string name="unica_dialog_reboot_negative">İndi yox</string>
     <string name="unica_dialog_reboot_positive">Yenidən başlat</string>
