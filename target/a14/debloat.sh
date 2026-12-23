@@ -66,3 +66,10 @@ system/etc/sysconfig/bixbyagent.xml
 system/priv-app/Bixby
 system/priv-app/BixbyVisionFramework3.5
 "
+
+# TEEgris TUI
+SYSTEM_DEBLOAT+="
+system/app/TEEgrisTuiService
+system/etc/sysconfig/preinstalled-packages-com.samsung.sec.android.teegris.tui_service.xml
+system/lib64/libtui_service_jni.so
+"
