@@ -120,6 +120,9 @@ trap 'PRINT_BUILD_OUTCOME' EXIT
 trap 'echo' INT
 
 if $BUILD_ROM; then
+    # Left behind by an interrupted build
+    [ -d "$WORK_DIR/configs/.lock" ] && rmdir "$WORK_DIR/configs/.lock"
+
     [ -d "$APKTOOL_DIR" ] && rm -rf "$APKTOOL_DIR"
     [ -f "$WORK_DIR/.completed" ] && rm -f "$WORK_DIR/.completed"
 
