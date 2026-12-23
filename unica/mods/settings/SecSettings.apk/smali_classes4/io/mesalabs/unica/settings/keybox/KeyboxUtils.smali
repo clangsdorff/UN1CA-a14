@@ -909,13 +909,8 @@
 
     if-eqz v21, :cond_f
 
-    if-eqz v14, :cond_f
+    if-ne v14, v15, :cond_f
 
-    if-nez v15, :cond_b
-
-    goto :goto_7
-
-    :cond_b
     invoke-virtual {v0}, Ljava/util/ArrayList;->isEmpty()Z
 
     move-result v5
@@ -927,6 +922,9 @@
     move-result v5
 
     if-eqz v5, :cond_c
+
+    # RKP keyboxes only have an ECDSA key
+    if-eqz v14, :cond_c
 
     goto :goto_6
 
@@ -964,6 +962,13 @@
 
     move-result-object v0
 
+    if-nez v14, :cond_b
+
+    move-object v4, v0
+
+    goto :goto_8
+
+    :cond_b
     invoke-virtual {v4}, Ljava/util/ArrayList;->getLast()Ljava/lang/Object;
 
     move-result-object v4
@@ -982,6 +987,7 @@
 
     move-result-object v4
 
+    :goto_8
     invoke-static {v0, v5}, Ljava/util/Arrays;->equals([B[B)Z
 
     move-result v6
