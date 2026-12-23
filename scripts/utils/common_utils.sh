@@ -548,7 +548,7 @@ IS_SPARSE_IMAGE()
 # EXTRACT_IMAGE <image> <out dir> <mount dir> <fs_config> <file_context>
 # Copies the contents of an ext4/erofs image into the output directory and writes the raw
 # fs_config/file_context entries, with paths rooted at the mount directory.
-# Falls back to FUSE/debugfs when root permissions are not available.
+# Falls back to FUSE/userspace readers when root permissions are not available.
 EXTRACT_IMAGE()
 {
     _CHECK_NON_EMPTY_PARAM "IMAGE" "$1" || return 1
@@ -573,8 +573,8 @@ EXTRACT_IMAGE()
 
     mkdir -p "$OUTPUT" "$MOUNT"
 
-    if [ ! "$SUDO" ] && [[ "$FS_TYPE" == "ext4" ]]; then
-        EVAL "python3 \"$SRC_DIR/scripts/internal/extract_ext4.py\" \"$IMAGE\" \"$OUTPUT\" \"$MOUNT\" \"$FS_CONFIG\" \"$FILE_CONTEXT\"" || return 1
+    if [ ! "$SUDO" ] && [[ "$FS_TYPE" != "erofs" ]]; then
+        EVAL "python3 \"$SRC_DIR/scripts/internal/extract_${FS_TYPE}.py\" \"$IMAGE\" \"$OUTPUT\" \"$MOUNT\" \"$FS_CONFIG\" \"$FILE_CONTEXT\"" || return 1
         return 0
     fi
 
