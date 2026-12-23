@@ -1,0 +1,29 @@
+From 90d3a66460dc446f8b8f0309a71a97a01f8ecc51 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:24:06 +0000
+Subject: [PATCH] Honor PERSONALIZED_DATA_CORE in Moneta main switch
+
+---
+ .../moneta/baseutils/mainswitch/MainSwitchStateGetter.smali | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/smali_classes5/com/samsung/android/moneta/baseutils/mainswitch/MainSwitchStateGetter.smali b/smali_classes5/com/samsung/android/moneta/baseutils/mainswitch/MainSwitchStateGetter.smali
+index 0a28815..096c1e2 100644
+--- a/smali_classes5/com/samsung/android/moneta/baseutils/mainswitch/MainSwitchStateGetter.smali
++++ b/smali_classes5/com/samsung/android/moneta/baseutils/mainswitch/MainSwitchStateGetter.smali
+@@ -342,6 +342,12 @@
+ 
+     if-eqz p0, :cond_0
+ 
++    invoke-static {}, Lcom/samsung/android/smartsuggestions/featureconfig/rune/b;->r()Z
++
++    move-result p0
++
++    if-eqz p0, :cond_0
++
+     const/4 p0, 0x1
+ 
+     goto :goto_0
+-- 
+2.43.0
+

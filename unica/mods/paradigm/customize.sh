@@ -124,8 +124,6 @@ ADD_TO_WORK_DIR "pa2qxxx" "system" \
     "system/etc/default-permissions/default-permissions-com.samsung.android.app.moments.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "pa2qxxx" "system" \
     "system/etc/permissions/privapp-permissions-com.samsung.android.app.moments.xml" 0 0 644 "u:object_r:system_file:s0"
-ADD_TO_WORK_DIR "pa2qxxx" "system" \
-    "system/etc/sysconfig/moments.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "pa2qxxx" "system" "system/priv-app/Moments/Moments.apk" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" \
     "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" 0 0 644 "u:object_r:system_file:s0"
@@ -139,7 +137,14 @@ DECODE_APK "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggest
 LOG "- Patching versionCode in SamsungSmartSuggestions.apk"
 EVAL "sed -i \"s/710500000/711100100/g\" \"$APKTOOL_DIR/system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk/apktool.yml\""
 # ]
-SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_PERSONALIZED_DATA_CORE" "TRUE"
+APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
+    "$MODPATH/nowbrief/SamsungSmartSuggestions.apk/0001-Honor-PERSONALIZED_DATA_CORE-in-Moneta-main-switch.patch"
+if [[ "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_PERSONALIZED_DATA_CORE")" != "TRUE" ]]; then
+    APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
+        "$MODPATH/nowbrief/SamsungSmartSuggestions.apk/0002-Disable-Moneta-receivers-without-Personal-Data-Core.patch"
+fi
+LOG "- Removing SamsungSmartSuggestions power save exemption"
+EVAL "sed -i \"/allow-in-power-save package=\\\"com.samsung.android.smartsuggestions\\\"/d\" \"$WORK_DIR/system/system/etc/permissions/platform.xml\""
 LOG_STEP_OUT
 
 # Semantic search

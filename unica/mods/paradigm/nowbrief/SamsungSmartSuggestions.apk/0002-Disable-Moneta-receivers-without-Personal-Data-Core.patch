@@ -1,0 +1,75 @@
+From 1a3e75a02350d2c72f8317d21c3300edbf3070dc Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 17:57:16 +0300
+Subject: [PATCH] Disable Moneta receivers without Personal Data Core
+
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ AndroidManifest.xml | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 609b7f9..6ecd9ec 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -820,7 +820,7 @@
+         <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true"/>
+         <meta-data android:name="firebase_performance_collection_deactivated" android:value="true"/>
+         <uses-native-library android:name="libQREngine.camera.samsung.so" android:required="false"/>
+-        <receiver android:enabled="true" android:exported="false" android:name="com.samsung.android.moneta.receiver.EventReceiver" android:process=":moneta">
++        <receiver android:enabled="false" android:exported="false" android:name="com.samsung.android.moneta.receiver.EventReceiver" android:process=":moneta">
+             <intent-filter>
+                 <action android:name="com.samsung.android.moneta.action.WIPE_MODE_REQUESTED"/>
+                 <action android:name="com.samsung.intent.action.LAZY_BOOT_COMPLETE"/>
+@@ -828,7 +828,7 @@
+                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+             </intent-filter>
+         </receiver>
+-        <receiver android:enabled="true" android:exported="true" android:name="com.samsung.android.moneta.receiver.CpuUsageStatusReceiver" android:permission="android.permission.BATTERY_STATS" android:process=":moneta">
++        <receiver android:enabled="false" android:exported="true" android:name="com.samsung.android.moneta.receiver.CpuUsageStatusReceiver" android:permission="android.permission.BATTERY_STATS" android:process=":moneta">
+             <intent-filter>
+                 <action android:name="com.sec.android.sdhms.action.EXCESSIVE_CPU_USAGE_WARNING"/>
+             </intent-filter>
+@@ -866,13 +866,13 @@
+         <provider android:authorities="com.samsung.android.moneta.feature" android:exported="true" android:name="com.samsung.android.moneta.feature.domainmodels.featurepublisher.CallbackContentProvider" android:process=":moneta" android:readPermission="com.samsung.android.moneta.permission.READ_FEATURE" android:writePermission="com.samsung.android.moneta.permission.WRITE_FEATURE"/>
+         <meta-data android:name="com.samsung.android.moneta.datacollector.sdkv1.meta.ACTION" android:resource="@xml/action_moneta_meta"/>
+         <meta-data android:name="com.samsung.android.samsungaccount.CLIENT_ID" android:value="@string/samsung_account_client_id"/>
+-        <receiver android:enabled="true" android:exported="false" android:name="com.samsung.android.moneta.datacollector.builtin.countrytimezone.CountryTimeZoneDataReceiver" android:process=":moneta">
++        <receiver android:enabled="false" android:exported="false" android:name="com.samsung.android.moneta.datacollector.builtin.countrytimezone.CountryTimeZoneDataReceiver" android:process=":moneta">
+             <intent-filter>
+                 <action android:name="android.intent.action.LOCALE_CHANGED"/>
+                 <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+             </intent-filter>
+         </receiver>
+-        <receiver android:exported="true" android:name="com.samsung.android.moneta.datacollector.builtin.context.ContextEngineEventReceiver" android:permission="com.samsung.android.ce.permission.CHANGED_EVENT_INTENT" android:process=":moneta">
++        <receiver android:enabled="false" android:exported="true" android:name="com.samsung.android.moneta.datacollector.builtin.context.ContextEngineEventReceiver" android:permission="com.samsung.android.ce.permission.CHANGED_EVENT_INTENT" android:process=":moneta">
+             <intent-filter>
+                 <action android:name="com.samsung.android.ce.sdk.api.action.HOME_COUNTRY_GEOFENCE_CHANGED"/>
+                 <action android:name="com.samsung.android.ce.sdk.api.action.HOME_GEOFENCE_CHANGED"/>
+@@ -883,7 +883,7 @@
+                 <action android:name="com.samsung.android.moneta.intent.action.TEST_TRAVEL_CONTEXT"/>
+             </intent-filter>
+         </receiver>
+-        <receiver android:enabled="true" android:exported="false" android:name="com.samsung.android.moneta.datacollector.sdk.receiver.AppInstallReceiver" android:process=":moneta">
++        <receiver android:enabled="false" android:exported="false" android:name="com.samsung.android.moneta.datacollector.sdk.receiver.AppInstallReceiver" android:process=":moneta">
+             <intent-filter>
+                 <action android:name="com.samsung.android.moneta.intent.action.PACKAGE_UPDATE"/>
+                 <action android:name="android.intent.action.PACKAGE_ADDED"/>
+@@ -960,12 +960,12 @@
+         <provider android:authorities="com.samsung.android.moneta.developmode" android:exported="true" android:name="com.samsung.android.moneta.developmode.provider.DevelopModeContentProvider" android:process=":moneta" android:readPermission="com.samsung.android.moneta.permission.READ_DEVELOP_MODE" android:writePermission="com.samsung.android.moneta.permission.WRITE_DEVELOP_MODE"/>
+         <service android:exported="false" android:name="com.samsung.android.moneta.baseutils.worker.MonetaWorkerService" android:process=":moneta"/>
+         <provider android:authorities="com.samsung.android.smartsuggestions.baseutils.dump" android:enabled="true" android:exported="false" android:name="com.samsung.android.moneta.baseutils.dump.DumpProvider" android:process=":moneta"/>
+-        <receiver android:enabled="true" android:exported="false" android:name="com.samsung.android.moneta.baseutils.mainswitch.MainSwitchStateReceiver" android:process=":moneta">
++        <receiver android:enabled="false" android:exported="false" android:name="com.samsung.android.moneta.baseutils.mainswitch.MainSwitchStateReceiver" android:process=":moneta">
+             <intent-filter>
+                 <action android:name="com.samsung.android.app.deepsky.action.MAIN_SWITCH_STATE"/>
+             </intent-filter>
+         </receiver>
+-        <receiver android:exported="true" android:name="com.samsung.android.moneta.baseutils.scpm.ScpmReceiver" android:process=":moneta">
++        <receiver android:enabled="false" android:exported="true" android:name="com.samsung.android.moneta.baseutils.scpm.ScpmReceiver" android:process=":moneta">
+             <intent-filter>
+                 <action android:name="com.samsung.android.smartsuggestions.UPDATE.PDE_POLICY"/>
+             </intent-filter>
+-- 
+2.56.0
+
