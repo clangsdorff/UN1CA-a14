@@ -1,0 +1,278 @@
+From 632f30328cbf3bd3561d407bdf7ce96a90d3c3dd Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 04:13:18 +0300
+Subject: [PATCH] Allow showing charging current and temperature on the lock
+ screen
+
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../KeyguardSecIndicationController.smali     |   6 +
+ .../io/mesalabs/unica/CachedToggle.smali      |  89 +++++++++++
+ .../io/mesalabs/unica/ChargingInfoHooks.smali | 142 ++++++++++++++++++
+ 3 files changed, 237 insertions(+)
+ create mode 100644 smali_classes4/io/mesalabs/unica/CachedToggle.smali
+ create mode 100644 smali_classes4/io/mesalabs/unica/ChargingInfoHooks.smali
+
+diff --git a/smali_classes3/com/android/systemui/statusbar/KeyguardSecIndicationController.smali b/smali_classes3/com/android/systemui/statusbar/KeyguardSecIndicationController.smali
+index 210881d..658b002 100644
+--- a/smali_classes3/com/android/systemui/statusbar/KeyguardSecIndicationController.smali
++++ b/smali_classes3/com/android/systemui/statusbar/KeyguardSecIndicationController.smali
+@@ -384,6 +384,12 @@
+ 
+     iget-object v0, p0, Lcom/android/systemui/statusbar/KeyguardIndicationController;->mContext:Landroid/content/Context;
+ 
++    invoke-static {v0, p1}, Lio/mesalabs/unica/ChargingInfoHooks;->append(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    iget-object v0, p0, Lcom/android/systemui/statusbar/KeyguardIndicationController;->mContext:Landroid/content/Context;
++
+     invoke-static {v0}, Landroidx/appcompat/widget/MenuPopupWindow$MenuDropDownListView$$ExternalSyntheticOutline0;->m(Landroid/content/Context;)I
+ 
+     move-result v0
+diff --git a/smali_classes4/io/mesalabs/unica/CachedToggle.smali b/smali_classes4/io/mesalabs/unica/CachedToggle.smali
+new file mode 100644
+index 0000000..89edba6
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/CachedToggle.smali
+@@ -0,0 +1,89 @@
++.class public final Lio/mesalabs/unica/CachedToggle;
++.super Landroid/database/ContentObserver;
++.source "CachedToggle.java"
++
++
++# instance fields
++.field private final mKey:Ljava/lang/String;
++
++.field private mResolver:Landroid/content/ContentResolver;
++
++.field private volatile mValue:Z
++
++
++# direct methods
++.method public constructor <init>(Ljava/lang/String;)V
++    .locals 1
++
++    const/4 v0, 0x0
++
++    invoke-direct {p0, v0}, Landroid/database/ContentObserver;-><init>(Landroid/os/Handler;)V
++
++    iput-object p1, p0, Lio/mesalabs/unica/CachedToggle;->mKey:Ljava/lang/String;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public get()Z
++    .locals 4
++
++    iget-object v0, p0, Lio/mesalabs/unica/CachedToggle;->mResolver:Landroid/content/ContentResolver;
++
++    if-nez v0, :cond_0
++
++    invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    iget-object v1, p0, Lio/mesalabs/unica/CachedToggle;->mKey:Ljava/lang/String;
++
++    invoke-static {v1}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++
++    move-result-object v1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2, p0}, Landroid/content/ContentResolver;->registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V
++
++    iput-object v0, p0, Lio/mesalabs/unica/CachedToggle;->mResolver:Landroid/content/ContentResolver;
++
++    const/4 v1, 0x0
++
++    invoke-virtual {p0, v1}, Lio/mesalabs/unica/CachedToggle;->onChange(Z)V
++
++    :cond_0
++    iget-boolean p0, p0, Lio/mesalabs/unica/CachedToggle;->mValue:Z
++
++    return p0
++.end method
++
++.method public onChange(Z)V
++    .locals 3
++
++    iget-object v0, p0, Lio/mesalabs/unica/CachedToggle;->mResolver:Landroid/content/ContentResolver;
++
++    iget-object v1, p0, Lio/mesalabs/unica/CachedToggle;->mKey:Ljava/lang/String;
++
++    const/4 v2, 0x0
++
++    invoke-static {v0, v1, v2}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const/4 v2, 0x1
++
++    :cond_0
++    iput-boolean v2, p0, Lio/mesalabs/unica/CachedToggle;->mValue:Z
++
++    return-void
++.end method
+diff --git a/smali_classes4/io/mesalabs/unica/ChargingInfoHooks.smali b/smali_classes4/io/mesalabs/unica/ChargingInfoHooks.smali
+new file mode 100644
+index 0000000..f8d63a2
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/ChargingInfoHooks.smali
+@@ -0,0 +1,142 @@
++.class public final Lio/mesalabs/unica/ChargingInfoHooks;
++.super Ljava/lang/Object;
++.source "ChargingInfoHooks.java"
++
++
++# static fields
++.field private static final sToggle:Lio/mesalabs/unica/CachedToggle;
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .locals 2
++
++    new-instance v0, Lio/mesalabs/unica/CachedToggle;
++
++    const-string v1, "unica_charging_info"
++
++    invoke-direct {v0, v1}, Lio/mesalabs/unica/CachedToggle;-><init>(Ljava/lang/String;)V
++
++    sput-object v0, Lio/mesalabs/unica/ChargingInfoHooks;->sToggle:Lio/mesalabs/unica/CachedToggle;
++
++    return-void
++.end method
++
++.method public static append(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
++    .locals 6
++
++    :try_start_0
++    sget-object v0, Lio/mesalabs/unica/ChargingInfoHooks;->sToggle:Lio/mesalabs/unica/CachedToggle;
++
++    invoke-virtual {v0}, Lio/mesalabs/unica/CachedToggle;->get()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_1
++
++    new-instance v0, Landroid/content/IntentFilter;
++
++    const-string v1, "android.intent.action.BATTERY_CHANGED"
++
++    invoke-direct {v0, v1}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
++
++    const/4 v1, 0x0
++
++    invoke-virtual {p0, v1, v0}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_1
++
++    const-string v1, "plugged"
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
++
++    move-result v1
++
++    if-eqz v1, :cond_1
++
++    const-string v1, "temperature"
++
++    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
++
++    move-result v0
++
++    const-class v1, Landroid/os/BatteryManager;
++
++    invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object p0
++
++    check-cast p0, Landroid/os/BatteryManager;
++
++    const/4 v1, 0x2
++
++    invoke-virtual {p0, v1}, Landroid/os/BatteryManager;->getIntProperty(I)I
++
++    move-result p0
++
++    const/high16 v1, -0x80000000
++
++    if-eq p0, v1, :cond_1
++
++    invoke-static {p0}, Ljava/lang/Math;->abs(I)I
++
++    move-result p0
++
++    # current_now is in uA on AOSP HALs and in mA on most Samsung ones
++    const/16 v1, 0x4e20
++
++    if-le p0, v1, :cond_0
++
++    div-int/lit16 p0, p0, 0x3e8
++
++    :cond_0
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    const-string v2, " \u00b7 "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    const-string v3, " mA"
++
++    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    div-int/lit8 v2, v0, 0xa
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    const/16 v2, 0x2e
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
++
++    rem-int/lit8 v0, v0, 0xa
++
++    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    const-string v0, "\u00b0C"
++
++    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    :cond_1
++    return-object p1
++
++    :catch_0
++    move-exception p0
++
++    return-object p1
++.end method
+-- 
+2.56.0
+
