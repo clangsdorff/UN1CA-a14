@@ -55,6 +55,7 @@
     <string name="unica_ss_detection_title">Ekran yakalama tespitini devre dışı bırak</string>
     <string name="unica_spoof_settings_title">Sistem aldatma ayarları</string>
     <string name="unica_ui_settings_title">Arayüz ayarları</string>
+    <string name="unica_statusbar_sleep_title">Ekranı kapatmak için durum çubuğuna çift dokun</string>
     <string name="unica_updates_title">UN1CA Güncellemeleri</string>
     <string name="unica_volume_skip_summary">Ekran kapalıyken müzik çalarken sonraki parça için sesi açma, önceki parça için sesi kısma tuşuna basılı tutun.</string>
     <string name="unica_volume_skip_title">Ses tuşlarıyla parça değiştir</string>
