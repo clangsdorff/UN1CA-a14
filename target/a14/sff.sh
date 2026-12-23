@@ -14,3 +14,6 @@ SEC_FLOATING_FEATURE_COMMON_SUPPORT_BIXBY=
 
 # Enable Dolby Atmos on the speaker
 SEC_FLOATING_FEATURE_AUDIO_CONFIG_SOUNDALIVE_VERSION=spk_stereo
+
+# Boost the CPU during biometric unlock
+SEC_FLOATING_FEATURE_LOCKSCREEN_CONFIG_POLICY_LIST=bio_unlock_booster
