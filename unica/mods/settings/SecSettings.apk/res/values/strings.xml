@@ -11,6 +11,11 @@
     <string name="unica_device_name_title">Device name</string>
     <string name="unica_charging_info_summary">Show them next to the charging text on the lock screen.</string>
     <string name="unica_charging_info_title">Charging current and temperature</string>
+    <string name="unica_dexopt_done">Done.</string>
+    <string name="unica_dexopt_progress">%s apps</string>
+    <string name="unica_dexopt_summary">Compiles the code you use the most in every app, so that apps open faster and run smoother. The system also does this at night while charging. The phone may get warm and slow until it is done.</string>
+    <string name="unica_dexopt_title">Optimize apps</string>
+    <string name="unica_dexopt_wait">%s apps, waiting for the phone to cool down or charge</string>
     <string name="unica_dialog_reboot_msg">To apply the changes, a restart is required.</string>
     <string name="unica_dialog_reboot_negative">Not now</string>
     <string name="unica_dialog_reboot_positive">Restart</string>

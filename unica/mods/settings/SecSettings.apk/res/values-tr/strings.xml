@@ -9,6 +9,11 @@
     <string name="unica_device_name_title">Cihaz adı</string>
     <string name="unica_charging_info_summary">Kilit ekranında şarj yazısının yanında gösterilir.</string>
     <string name="unica_charging_info_title">Şarj akımı ve sıcaklığı</string>
+    <string name="unica_dexopt_done">Tamamlandı.</string>
+    <string name="unica_dexopt_progress">%s uygulama</string>
+    <string name="unica_dexopt_summary">Her uygulamanın en çok kullandığın kodunu önceden derler, uygulamalar daha hızlı açılır ve daha akıcı çalışır. Sistem bunu geceleri şarjdayken de yapar. Bitene kadar telefon ısınabilir ve yavaşlayabilir.</string>
+    <string name="unica_dexopt_title">Uygulamaları optimize et</string>
+    <string name="unica_dexopt_wait">%s uygulama, telefonun soğuması ya da şarj olması bekleniyor</string>
     <string name="unica_dialog_reboot_msg">Değişikliklerin uygulanabilmesi için cihazın yeniden başlatılması gerekiyor.</string>
     <string name="unica_dialog_reboot_negative">Şimdi değil</string>
     <string name="unica_dialog_reboot_positive">Yeniden başlat</string>
