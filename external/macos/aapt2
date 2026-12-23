@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Shortens the resource paths after linking, like external/patches/apktool does
+
+AAPT2="$TOOLS_DIR/aapt2"
+
+"$AAPT2" "$@" || exit 1
+[[ "$1" == "link" ]] || exit 0
+
+while [[ "$1" != "-o" ]]; do
+    shift
+done
+mv -f "$2" "$2.tmp" && "$AAPT2" optimize -o "$2" --shorten-resource-paths "$2.tmp" && rm -f "$2.tmp"

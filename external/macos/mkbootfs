@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Write a newc cpio of directories to stdout like AOSP mkbootfs.
+
+import os
+import stat
+import sys
+from fnmatch import fnmatchcase
+
+# The tables are android_dirs and android_files of AOSP system/core libcutils/fs_config.cpp
+DIRS = """
+770 cache
+555 config
+771 data/app
+771 data/app-private
+771 data/app-ephemeral
+771 data/dalvik-cache
+771 data/data
+771 data/local/tmp
+771 data/local
+770 data/misc/dhcp
+771 data/misc/shared_relro
+1771 data/misc
+775 data/media/Music
+775 data/media
+775 data/preloads
+771 data
+755 mnt
+751 product/bin
+777 sdcard
+751 storage
+751 system/bin
+755 system/etc/ppp
+755 system/vendor
+750 system/xbin
+751 system_ext/bin
+751 vendor/bin
+755 vendor
+"""
+
+FILES = """
+644 data/app/*
+644 data/app-ephemeral/*
+644 data/app-private/*
+644 data/data/*
+644 data/media/*
+600 default.prop
+600 system/etc/prop.default
+600 odm/build.prop
+600 odm/default.prop
+600 odm/etc/build.prop
+444 odm/etc/fs_config_dirs
+444 odm/etc/fs_config_files
+444 oem/etc/fs_config_dirs
+444 oem/etc/fs_config_files
+600 product/build.prop
+600 product/etc/build.prop
+444 product/etc/fs_config_dirs
+444 product/etc/fs_config_files
+600 system_ext/build.prop
+600 system_ext/etc/build.prop
+444 system_ext/etc/fs_config_dirs
+444 system_ext/etc/fs_config_files
+755 system/bin/crash_dump32
+755 system/bin/crash_dump64
+755 system/bin/debuggerd
+550 system/bin/logd
+700 system/bin/secilc
+750 system/bin/uncrypt
+600 system/build.prop
+444 system/etc/fs_config_dirs
+444 system/etc/fs_config_files
+440 system/etc/init.goldfish.rc
+550 system/etc/init.goldfish.sh
+550 system/etc/init.ril
+555 system/etc/ppp/*
+555 system/etc/rc.*
+750 vendor/bin/install-recovery.sh
+600 vendor/build.prop
+600 vendor/default.prop
+440 vendor/etc/recovery.img
+444 vendor/etc/fs_config_dirs
+444 vendor/etc/fs_config_files
+6755 system/xbin/procmem
+4750 system/xbin/su
+700 system/bin/inputflinger
+750 system/bin/run-as
+750 system/bin/simpleperf_app_runner
+755 first_stage_ramdisk/system/bin/e2fsck
+755 first_stage_ramdisk/system/bin/linker64
+755 first_stage_ramdisk/system/bin/resize2fs
+755 first_stage_ramdisk/system/bin/snapuserd
+755 first_stage_ramdisk/system/bin/snapuserd_ramdisk
+755 first_stage_ramdisk/system/bin/tune2fs
+755 first_stage_ramdisk/system/bin/fsck.f2fs
+755 bin/*
+755 first_stage.sh
+640 fstab.*
+750 init*
+644 *.rc
+755 odm/bin/*
+644 odm/framework/*
+644 odm/app/*
+644 odm/priv-app/*
+755 product/bin/*
+644 product/framework/*
+644 product/app/*
+644 product/priv-app/*
+755 system/bin/*
+755 system/xbin/*
+644 system/framework/*
+644 system/app/*
+644 system/priv-app/*
+755 system_ext/bin/*
+644 system_ext/framework/*
+644 system_ext/app/*
+644 system_ext/priv-app/*
+755 vendor/bin/*
+755 vendor/xbin/*
+644 vendor/framework/*
+644 vendor/app/*
+644 vendor/priv-app/*
+"""
+
+PARTITIONS = ("odm/", "oem/", "product/", "system_ext/", "vendor/")
+LOGICAL = ("system/product/", "system/system_ext/", "system/vendor/", "vendor/odm/")
+
+out = sys.stdout.buffer
+written = 0
+inode = 300000
+
+
+def permissions(path, is_dir):
+    for line in (DIRS if is_dir else FILES).split("\n")[1:-1]:
+        mode, pattern = line.split()
+        name = path
+        if is_dir:
+            name += "/"
+            pattern += "/*"
+        if fnmatchcase(name, pattern):
+            return int(mode, 8)
+        if name.startswith(LOGICAL):
+            inner = name.split("/", 1)[1]
+            if inner.startswith(PARTITIONS) and fnmatchcase(inner, pattern):
+                return int(mode, 8)
+    return 0o755 if is_dir else 0o644
+
+
+def write(data):
+    global written
+    out.write(data)
+    written += len(data)
+
+
+def pad(size):
+    write(bytes(-written % size))
+
+
+def eject(path, mode, data=b"", rdev=0):
+    global inode
+    is_dir = stat.S_ISDIR(mode) or path == b"TRAILER!!!"
+    mode = stat.S_IFMT(mode) | permissions(os.fsdecode(path), is_dir)
+    if stat.S_ISREG(mode) or stat.S_ISDIR(mode) or stat.S_ISLNK(mode):
+        rdev = 0
+    # ino, mode, uid, gid, nlink, mtime, size, dev, rdev, namesize, check
+    fields = (inode, mode, 0, 0, 1, 0, len(data), 0, 0,
+              os.major(rdev), os.minor(rdev), len(path) + 1, 0)
+    inode += 1
+    pad(4)
+    write(b"070701" + b"".join(b"%08x" % v for v in fields) + path + b"\0")
+    pad(4)
+    write(data)
+
+
+def archive_dir(source, prefix):
+    for name in sorted(os.listdir(source)):
+        if name.startswith(b".") or name == b"root":
+            continue
+        path = os.path.join(source, name)
+        target = prefix + b"/" + name if prefix else name
+        info = os.lstat(path)
+        data = b""
+        if stat.S_ISREG(info.st_mode):
+            with open(path, "rb") as f:
+                data = f.read()
+        elif stat.S_ISLNK(info.st_mode):
+            data = os.readlink(path)
+        eject(target, info.st_mode, data, info.st_rdev)
+        if stat.S_ISDIR(info.st_mode):
+            archive_dir(path, target)
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1].startswith("-"):
+        sys.exit("usage: mkbootfs DIR[=PREFIX]...")
+    try:
+        for arg in sys.argv[1:]:
+            source, _, prefix = arg.partition("=")
+            archive_dir(os.fsencode(source), os.fsencode(prefix))
+        eject(b"TRAILER!!!", 0)
+        pad(256)
+        out.flush()
+    except OSError as e:
+        sys.exit("mkbootfs: %s" % e)
+
+
+if __name__ == "__main__":
+    main()

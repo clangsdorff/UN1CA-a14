@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Runs the apktool port, with the -J and -srp options of the UN1CA build
+
+JAVA_ARGS=()
+ARGS=()
+for a in "$@"; do
+    case "$a" in
+        "-J"*)
+            JAVA_ARGS+=("-${a#-J}")
+            ;;
+        "-srp")
+            ARGS+=("--aapt" "$(dirname "$0")/aapt2")
+            ;;
+        *)
+            ARGS+=("$a")
+            ;;
+    esac
+done
+
+exec java "${JAVA_ARGS[@]}" -jar "$MACPORTS_PREFIX/libexec/apktool-cli.jar" "${ARGS[@]}"

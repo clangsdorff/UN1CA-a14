@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Converts a raw image to an Android sparse one, the simg2img port fails on chunks over 2 GB
+
+import os
+import struct
+import sys
+
+BLOCK = 4096
+RAW, FILL = 0xCAC1, 0xCAC2
+# MAX_BACKED_BLOCK_SIZE in libsparse/backed_block.cpp
+MAX_RAW = (64 << 20) // BLOCK
+
+if len(sys.argv) != 3:
+    sys.exit("usage: img2simg <raw image> <sparse image>")
+
+size = os.path.getsize(sys.argv[1])
+if size % BLOCK:
+    sys.exit("img2simg: size is not a multiple of %d: %s" % (BLOCK, sys.argv[1]))
+
+chunks = 0
+with open(sys.argv[1], "rb") as src, open(sys.argv[2], "wb") as out:
+    out.write(bytes(28))
+
+    def write_chunk(kind, count, data):
+        global chunks
+        out.write(struct.pack("<HHII", kind, 0, count, 12 + len(data)))
+        out.write(data)
+        chunks += 1
+
+    raw = []
+    fill, fill_count = None, 0
+    for _ in range(size // BLOCK):
+        block = src.read(BLOCK)
+        value = block[:4]
+        is_fill = block == value * (BLOCK // 4)
+        if fill_count and not (is_fill and value == fill):
+            write_chunk(FILL, fill_count, fill)
+            fill_count = 0
+        if raw and (is_fill or len(raw) == MAX_RAW):
+            write_chunk(RAW, len(raw), b"".join(raw))
+            raw = []
+        if is_fill:
+            fill = value
+            fill_count += 1
+        else:
+            raw.append(block)
+    if fill_count:
+        write_chunk(FILL, fill_count, fill)
+    if raw:
+        write_chunk(RAW, len(raw), b"".join(raw))
+
+    out.seek(0)
+    out.write(struct.pack("<I4H4I", 0xED26FF3A, 1, 0, 28, 12, BLOCK, size // BLOCK, chunks, 0))
