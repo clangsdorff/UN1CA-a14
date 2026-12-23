@@ -1,0 +1,50 @@
+From 9ca8081d9a872feaf7c4bff1be1746904fdf4f0f Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:13:32 +0000
+Subject: [PATCH] SystemUI: draw the panel backgrounds without a layer
+
+---
+ .../statusbar/phone/CapturedBlurContainer.smali        | 10 ++++++++++
+ .../systemui/statusbar/phone/SecPanelBackground.smali  |  8 ++++++++
+ 2 files changed, 18 insertions(+)
+
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/CapturedBlurContainer.smali b/smali_classes3/com/android/systemui/statusbar/phone/CapturedBlurContainer.smali
+index 86c7c07..613389e 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/CapturedBlurContainer.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/CapturedBlurContainer.smali
+@@ -20,3 +20,13 @@
+     :cond_0
+     return-void
+ .end method
++
++
++# virtual methods
++.method public final hasOverlappingRendering()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/SecPanelBackground.smali b/smali_classes3/com/android/systemui/statusbar/phone/SecPanelBackground.smali
+index 9802b18..b82a213 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/SecPanelBackground.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/SecPanelBackground.smali
+@@ -22,6 +22,14 @@
+ 
+ 
+ # virtual methods
++.method public final hasOverlappingRendering()Z
++    .locals 1
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
+ .method public final setAlpha(F)V
+     .locals 1
+ 
+-- 
+2.43.0
+
