@@ -167,7 +167,7 @@
     <local name="SUPPORT_VOICE_COMMAND" value="false" />
     <local name="SUPPORT_ADVANCED_RECORDING_OPTIONS" value="false"/>
     <!-- Special Features - Capture -->
-    <local name="CAMERA_PREVIEW_FPS_MIN" value="30" />
+    <local name="CAMERA_PREVIEW_FPS_MIN" value="10" />
     <local name="MAX_BURST_CAPTURE_COUNT" value="30" />
     <local name="SUPPORT_QUICK_TAKE" value="true" />
     <local name="SUPPORT_TO_USE_PPP" value="false"/>
