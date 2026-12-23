@@ -1,0 +1,95 @@
+From 27ba11459a0f2cf2b8cca9bbea6fb6edd38ec7fb Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:23:44 +0000
+Subject: [PATCH] SurfaceControl: do not name transactions
+
+---
+ .../view/SurfaceControl$Transaction.smali     | 70 +------------------
+ 1 file changed, 2 insertions(+), 68 deletions(-)
+
+diff --git a/smali_classes4/android/view/SurfaceControl$Transaction.smali b/smali_classes4/android/view/SurfaceControl$Transaction.smali
+index df3d292..c09356e 100644
+--- a/smali_classes4/android/view/SurfaceControl$Transaction.smali
++++ b/smali_classes4/android/view/SurfaceControl$Transaction.smali
+@@ -538,79 +538,13 @@
+ 
+ # virtual methods
+ .method public blacklist addDebugName(Ljava/lang/String;)V
+-    .locals 2
+-
+-    iget-object v0, p0, Landroid/view/SurfaceControl$Transaction;->mDebugName:Ljava/lang/String;
+-
+-    invoke-static {v0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_0
+-
+-    iput-object p1, p0, Landroid/view/SurfaceControl$Transaction;->mDebugName:Ljava/lang/String;
+-
+-    return-void
+-
+-    :cond_0
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    iget-object v1, p0, Landroid/view/SurfaceControl$Transaction;->mDebugName:Ljava/lang/String;
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v1, " "
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Landroid/view/SurfaceControl$Transaction;->mDebugName:Ljava/lang/String;
++    .locals 0
+ 
+     return-void
+ .end method
+ 
+ .method public blacklist addLowDebugName(Ljava/lang/String;)V
+-    .locals 2
+-
+-    iget-object v0, p0, Landroid/view/SurfaceControl$Transaction;->mLowDebugName:Ljava/lang/String;
+-
+-    invoke-static {v0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_0
+-
+-    iput-object p1, p0, Landroid/view/SurfaceControl$Transaction;->mLowDebugName:Ljava/lang/String;
+-
+-    return-void
+-
+-    :cond_0
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    iget-object v1, p0, Landroid/view/SurfaceControl$Transaction;->mLowDebugName:Ljava/lang/String;
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v1, " "
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    iput-object p1, p0, Landroid/view/SurfaceControl$Transaction;->mLowDebugName:Ljava/lang/String;
++    .locals 0
+ 
+     return-void
+ .end method
