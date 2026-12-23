@@ -15,10 +15,7 @@ export JAVA_TOOL_OPTIONS="-Duser.language=en -Duser.country=US"
 
 export COPYFILE_DISABLE=1
 
-mkdir -p "$OUT_DIR/.case_test"
-if [ -d "$OUT_DIR/.CASE_TEST" ]; then
-    rmdir "$OUT_DIR/.case_test"
-    echo "A case-sensitive volume is required: $OUT_DIR" >&2
+if [ -d "$SRC_DIR/EXTERNAL" ]; then
+    echo "A case-sensitive volume is required: $SRC_DIR" >&2
     return 1
 fi
-rmdir "$OUT_DIR/.case_test"
