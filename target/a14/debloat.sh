@@ -35,3 +35,11 @@ SYSTEM_DEBLOAT+="
 system/priv-app/DevGPUDriver-EX2200
 system/priv-app/GameDriver-EX2200
 "
+
+# Samsung DeX
+SYSTEM_DEBLOAT+="
+system/etc/permissions/privapp-permissions-com.sec.android.app.desktoplauncher.xml
+system/etc/permissions/privapp-permissions-com.sec.android.desktopmode.uiservice.xml
+system/priv-app/DesktopModeUiService
+system/priv-app/KnoxDesktopLauncher
+"

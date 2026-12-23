@@ -1,0 +1,4 @@
+id=dex
+name=Samsung DeX removal
+author=Langsdorff
+description=Hide the DeX quick tile on devices without video output.

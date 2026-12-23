@@ -1,0 +1,25 @@
+From c9ef693a6ada5d9b0de0bd84c9e5cc68eb1b8111 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:03:30 +0000
+Subject: [PATCH] Hide the DeX quick tile
+
+---
+ smali_classes2/com/android/systemui/qs/TileFeatureChecker.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali_classes2/com/android/systemui/qs/TileFeatureChecker.smali b/smali_classes2/com/android/systemui/qs/TileFeatureChecker.smali
+index d7150fe..15743ad 100644
+--- a/smali_classes2/com/android/systemui/qs/TileFeatureChecker.smali
++++ b/smali_classes2/com/android/systemui/qs/TileFeatureChecker.smali
+@@ -658,7 +658,7 @@
+ 
+     if-eqz p0, :cond_19
+ 
+-    goto :goto_5
++    goto :goto_4
+ 
+     :cond_19
+     const-string p0, "com.google.android.gms/.nearby.sharing.SharingTileService"
+-- 
+2.43.0
+
