@@ -1,0 +1,4 @@
+id=sched
+name=Scheduler tuning
+author=clangsdorff
+description=Lower the CPU weight of the background group.
