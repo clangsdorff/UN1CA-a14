@@ -79,3 +79,11 @@ SYSTEM_DEBLOAT+="
 system/etc/sysconfig/samsungcoreservices.xml
 system/etc/sysconfig/samsungintellivoiceservice.xml
 "
+
+# Link to Windows
+SYSTEM_DEBLOAT+="
+system/etc/permissions/privapp-permissions-com.microsoft.appmanager.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.mdx.xml
+system/priv-app/LinkToWindowsService
+system/priv-app/YourPhone_Stub
+"
