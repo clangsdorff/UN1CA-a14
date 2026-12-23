@@ -1,0 +1,230 @@
+From b35d0ea63aa12b68bca61fc512a7db3127d30760 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:12:19 +0000
+Subject: [PATCH] SystemUI: drop the logs of every panel frame
+
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../blur/SecQpBlurController$1$2$2.smali      | 16 --------
+ .../systemui/blur/SecQpBlurController.smali   | 34 -----------------
+ ...SecCapturedBlurContainerBinder$1$1$3.smali | 16 --------
+ .../SecCapturedBlurContainerBinder.smali      | 38 -------------------
+ .../qs/animator/LegacyQsExpandAnimator.smali  | 14 -------
+ .../qs/animator/PanelSplitOpenAnimator.smali  | 24 ------------
+ 6 files changed, 142 deletions(-)
+
+diff --git a/smali/com/android/systemui/blur/SecQpBlurController$1$2$2.smali b/smali/com/android/systemui/blur/SecQpBlurController$1$2$2.smali
+index 4f9a483..356d321 100644
+--- a/smali/com/android/systemui/blur/SecQpBlurController$1$2$2.smali
++++ b/smali/com/android/systemui/blur/SecQpBlurController$1$2$2.smali
+@@ -122,22 +122,6 @@
+     :cond_0
+     iput p1, v0, Lcom/android/systemui/blur/SecQpBlurController;->panelExpandedFraction:F
+ 
+-    sget-object v0, Lcom/android/systemui/blur/SecQpBlurController;->TAG:Ljava/lang/String;
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string v2, "onPanelExpansionChanged : "
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    invoke-static {v0, p1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     iget-object p1, p0, Lcom/android/systemui/blur/SecQpBlurController$1$2$2;->this$0:Lcom/android/systemui/blur/SecQpBlurController;
+ 
+     invoke-static {p1}, Lcom/android/systemui/blur/SecQpBlurController;->access$doFrame(Lcom/android/systemui/blur/SecQpBlurController;)V
+diff --git a/smali/com/android/systemui/blur/SecQpBlurController.smali b/smali/com/android/systemui/blur/SecQpBlurController.smali
+index 581393a..5485f80 100644
+--- a/smali/com/android/systemui/blur/SecQpBlurController.smali
++++ b/smali/com/android/systemui/blur/SecQpBlurController.smali
+@@ -337,40 +337,6 @@
+ 
+     :cond_5
+     :goto_2
+-    iget-object p0, v1, Lcom/android/systemui/blur/ui/viewbinder/SecPanelBackgroundBinder;->viewModel:Lcom/android/systemui/blur/ui/viewmodel/SecPanelBackgroundViewModel;
+-
+-    iget-object p0, p0, Lcom/android/systemui/blur/ui/viewmodel/SecPanelBackgroundViewModel;->maxAlpha:Lkotlinx/coroutines/flow/ReadonlyStateFlow;
+-
+-    iget-object p0, p0, Lkotlinx/coroutines/flow/ReadonlyStateFlow;->$$delegate_0:Lkotlinx/coroutines/flow/StateFlow;
+-
+-    invoke-interface {p0}, Lkotlinx/coroutines/flow/StateFlow;->getValue()Ljava/lang/Object;
+-
+-    move-result-object p0
+-
+-    check-cast p0, Ljava/lang/Number;
+-
+-    invoke-virtual {p0}, Ljava/lang/Number;->floatValue()F
+-
+-    move-result p0
+-
+-    mul-float/2addr p0, v0
+-
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string v1, "setAlpha = "
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    sget-object v0, Lcom/android/systemui/blur/ui/viewbinder/SecPanelBackgroundBinder;->TAG:Ljava/lang/String;
+-
+-    invoke-static {v0, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     :cond_6
+     return-void
+ .end method
+diff --git a/smali/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali b/smali/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
+index 5520e5d..6cf85fd 100644
+--- a/smali/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
++++ b/smali/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali
+@@ -213,22 +213,6 @@
+ 
+     :cond_3
+     :goto_0
+-    sget-object p0, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->TAG:Ljava/lang/String;
+-
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string v1, "requestCaptureBlur blurType = "
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    invoke-static {p0, p1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+ 
+     return-object p0
+diff --git a/smali/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder.smali b/smali/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder.smali
+index 9b6f7f7..7bb1b93 100644
+--- a/smali/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder.smali
++++ b/smali/com/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder.smali
+@@ -235,44 +235,6 @@
+     :cond_1
+     invoke-virtual {p0, p1}, Landroid/view/View;->setAlpha(F)V
+ 
+-    iget-object p0, v1, Lcom/android/systemui/blur/ui/viewmodel/SecCapturedBlurContainerViewModel;->secCapturedBlurInteractor:Lcom/android/systemui/blur/domain/interactor/SecCapturedBlurInteractor;
+-
+-    iget-object p0, p0, Lcom/android/systemui/blur/domain/interactor/SecCapturedBlurInteractor;->mirrorShowing:Lkotlinx/coroutines/flow/ReadonlyStateFlow;
+-
+-    iget-object p0, p0, Lkotlinx/coroutines/flow/ReadonlyStateFlow;->$$delegate_0:Lkotlinx/coroutines/flow/StateFlow;
+-
+-    invoke-interface {p0}, Lkotlinx/coroutines/flow/StateFlow;->getValue()Ljava/lang/Object;
+-
+-    move-result-object p0
+-
+-    check-cast p0, Ljava/lang/Boolean;
+-
+-    invoke-virtual {p0}, Ljava/lang/Boolean;->booleanValue()Z
+-
+-    move-result p0
+-
+-    new-instance p2, Ljava/lang/StringBuilder;
+-
+-    const-string v0, "setFraction fraction = "
+-
+-    invoke-direct {p2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    const-string p1, ", mirrorShowing = "
+-
+-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p2, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    sget-object p1, Lcom/android/systemui/blur/ui/viewbinder/SecCapturedBlurContainerBinder;->TAG:Ljava/lang/String;
+-
+-    invoke-static {p1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     return-void
+ .end method
+ 
+diff --git a/smali_classes2/com/android/systemui/qs/animator/LegacyQsExpandAnimator.smali b/smali_classes2/com/android/systemui/qs/animator/LegacyQsExpandAnimator.smali
+index df6069f..7da07e3 100644
+--- a/smali_classes2/com/android/systemui/qs/animator/LegacyQsExpandAnimator.smali
++++ b/smali_classes2/com/android/systemui/qs/animator/LegacyQsExpandAnimator.smali
+@@ -1252,22 +1252,8 @@
+     goto/16 :goto_4
+ 
+     :cond_0
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v1, "setQsExpansionPosition "
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+     const-string v1, "QsExpandAnimator"
+ 
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     iget-object v0, p0, Lcom/android/systemui/qs/animator/LegacyQsExpandAnimator;->mAnimatorForListener:Lcom/android/systemui/qs/TouchAnimator;
+ 
+     invoke-virtual {v0, p1}, Lcom/android/systemui/qs/TouchAnimator;->setPosition(F)V
+diff --git a/smali_classes2/com/android/systemui/qs/animator/PanelSplitOpenAnimator.smali b/smali_classes2/com/android/systemui/qs/animator/PanelSplitOpenAnimator.smali
+index e9a0cbc..694d41f 100644
+--- a/smali_classes2/com/android/systemui/qs/animator/PanelSplitOpenAnimator.smali
++++ b/smali_classes2/com/android/systemui/qs/animator/PanelSplitOpenAnimator.smali
+@@ -488,32 +488,8 @@
+     goto :goto_0
+ 
+     :cond_0
+-    sget v0, Lcom/android/systemui/qs/animator/QsAnimatorState;->state:I
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string v2, "onPanelExpansionChanged : "
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+     iget p1, p1, Lcom/android/systemui/shade/ShadeExpansionChangeEvent;->fraction:F
+ 
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    const-string v2, " state : "
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    const-string v1, "PanelSplitOpenAnimator"
+-
+-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+     sget v0, Lcom/android/systemui/qs/animator/QsAnimatorState;->state:I
+ 
+     const/4 v1, 0x1
+-- 
+2.56.0
+
