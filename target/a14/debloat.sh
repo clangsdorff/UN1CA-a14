@@ -52,3 +52,17 @@ system/etc/permissions/privapp-permissions-com.samsung.android.aremoji.xml
 system/priv-app/AREmoji
 system/priv-app/StickerFaceARAvatar
 "
+
+# Bixby
+SYSTEM_DEBLOAT+="
+system/app/BixbyWakeup
+system/app/VisionIntelligence3.7
+system/etc/permissions/privapp-permissions-com.samsung.android.bixby.agent.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.bixby.wakeup.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.visionintelligence_v3.7.xml
+system/etc/permissions/signature-permissions-com.samsung.android.bixby.agent.xml
+system/etc/permissions/signature-permissions-com.samsung.android.visionintelligence_v3.7.xml
+system/etc/sysconfig/bixbyagent.xml
+system/priv-app/Bixby
+system/priv-app/BixbyVisionFramework3.5
+"

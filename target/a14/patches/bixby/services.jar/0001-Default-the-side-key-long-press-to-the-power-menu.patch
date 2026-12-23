@@ -1,0 +1,37 @@
+From 273e6428f679ebb7ddeda58ebcdb4467987742c9 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:03:30 +0000
+Subject: [PATCH] Default the side key long press to the power menu
+
+---
+ .../server/policy/KeyCustomizationInfoManager.smali    | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/smali_classes2/com/android/server/policy/KeyCustomizationInfoManager.smali b/smali_classes2/com/android/server/policy/KeyCustomizationInfoManager.smali
+index 232eeb6..8c75637 100644
+--- a/smali_classes2/com/android/server/policy/KeyCustomizationInfoManager.smali
++++ b/smali_classes2/com/android/server/policy/KeyCustomizationInfoManager.smali
+@@ -1333,10 +1333,20 @@
+     :goto_0
+     const-string/jumbo v4, "function_key_config_longpress_type"
+ 
++    move-object v5, p0
++
+     invoke-static {p0, v4, v3}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+ 
+     move-result p0
+ 
++    if-nez p0, :cond_no_bixby
++
++    const/4 p0, 0x1
++
++    invoke-static {v5, v4, p0}, Landroid/provider/Settings$Global;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
++
++    :cond_no_bixby
++
+     const-string/jumbo v3, "getSideKeyLongInfoFromGlobalSetting sideKeyLongPressType="
+ 
+     const-string v4, "KeyCustomizationInfoManager"
+-- 
+2.43.0
+
