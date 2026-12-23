@@ -34,6 +34,8 @@
     <string name="unica_keybox_toast_not_gak">Keybox Google tarafından imzalı değil.</string>
     <string name="unica_keybox_toast_not_valid">Keybox dosyası geçersiz.</string>
     <string name="unica_launcher_anim_type_title">Ana ekran animasyon stili</string>
+    <string name="unica_secure_lock_panel_summary">PIN, desen veya parola gerekirken bildirim ve hızlı panel aşağı çekilemez.</string>
+    <string name="unica_secure_lock_panel_title">Güvenli kilit ekranında paneli engelle</string>
     <string name="unica_max_refresh_rate_title">Ekranı yüksek yenileme hızına zorla</string>
     <string name="unica_menu_item_reboot_download_title">Download moduna yeniden başlat</string>
     <string name="unica_menu_item_reboot_fastboot_title">Fastboot moduna yeniden başlat</string>

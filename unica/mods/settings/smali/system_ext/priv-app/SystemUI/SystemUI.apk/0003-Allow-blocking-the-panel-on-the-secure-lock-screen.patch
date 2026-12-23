@@ -1,0 +1,106 @@
+From d0c8e920a6dac2d532c5792bae16425c0d01c342 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 04:13:19 +0300
+Subject: [PATCH] Allow blocking the panel on the secure lock screen
+
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../shade/SecPanelTouchBlockHelper.smali      |  6 ++
+ .../io/mesalabs/unica/PanelBlockHooks.smali   | 68 +++++++++++++++++++
+ 2 files changed, 74 insertions(+)
+ create mode 100644 smali_classes4/io/mesalabs/unica/PanelBlockHooks.smali
+
+diff --git a/smali_classes3/com/android/systemui/shade/SecPanelTouchBlockHelper.smali b/smali_classes3/com/android/systemui/shade/SecPanelTouchBlockHelper.smali
+index 351e43d..7c4764d 100644
+--- a/smali_classes3/com/android/systemui/shade/SecPanelTouchBlockHelper.smali
++++ b/smali_classes3/com/android/systemui/shade/SecPanelTouchBlockHelper.smali
+@@ -243,6 +243,12 @@
+ 
+     if-ne v0, v3, :cond_7
+ 
++    invoke-static {}, Lio/mesalabs/unica/PanelBlockHooks;->isBlocked()Z
++
++    move-result v0
++
++    if-nez v0, :cond_6
++
+     invoke-virtual {p0}, Lcom/android/systemui/shade/SecPanelTouchBlockHelper;->isBlockedByKeyguardAnimating()Z
+ 
+     move-result v0
+diff --git a/smali_classes4/io/mesalabs/unica/PanelBlockHooks.smali b/smali_classes4/io/mesalabs/unica/PanelBlockHooks.smali
+new file mode 100644
+index 0000000..e6ceda4
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/PanelBlockHooks.smali
+@@ -0,0 +1,68 @@
++.class public final Lio/mesalabs/unica/PanelBlockHooks;
++.super Ljava/lang/Object;
++.source "PanelBlockHooks.java"
++
++
++# static fields
++.field private static final sToggle:Lio/mesalabs/unica/CachedToggle;
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .locals 2
++
++    new-instance v0, Lio/mesalabs/unica/CachedToggle;
++
++    const-string v1, "unica_secure_lock_panel"
++
++    invoke-direct {v0, v1}, Lio/mesalabs/unica/CachedToggle;-><init>(Ljava/lang/String;)V
++
++    sput-object v0, Lio/mesalabs/unica/PanelBlockHooks;->sToggle:Lio/mesalabs/unica/CachedToggle;
++
++    return-void
++.end method
++
++.method public static isBlocked()Z
++    .locals 2
++
++    const/4 v0, 0x0
++
++    :try_start_0
++    sget-object v1, Lio/mesalabs/unica/PanelBlockHooks;->sToggle:Lio/mesalabs/unica/CachedToggle;
++
++    invoke-virtual {v1}, Lio/mesalabs/unica/CachedToggle;->get()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_0
++
++    invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
++
++    move-result-object v1
++
++    const-class v0, Landroid/app/KeyguardManager;
++
++    invoke-virtual {v1, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Landroid/app/KeyguardManager;
++
++    invoke-virtual {v1}, Landroid/app/KeyguardManager;->isDeviceLocked()Z
++
++    move-result v0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    return v0
++
++    :cond_0
++    return v1
++
++    :catch_0
++    move-exception v0
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
+-- 
+2.56.0
+

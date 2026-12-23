@@ -13,6 +13,7 @@
     <SecSwitchPreference android:title="@string/unica_volume_skip_title" android:key="unica_volume_skip" android:summary="@string/unica_volume_skip_summary" settings:controller="io.mesalabs.unica.settings.ui.VolumeSkipPreferenceController" />
     <com.samsung.android.settings.widget.SecInsetCategoryPreference />
     <SecSwitchPreference android:title="@string/unica_charging_info_title" android:key="unica_charging_info" android:summary="@string/unica_charging_info_summary" settings:controller="io.mesalabs.unica.settings.ui.ChargingInfoPreferenceController" />
+    <SecSwitchPreference android:title="@string/unica_secure_lock_panel_title" android:key="unica_secure_lock_panel" android:summary="@string/unica_secure_lock_panel_summary" settings:controller="io.mesalabs.unica.settings.ui.LockPanelPreferenceController" />
     <com.samsung.android.settings.widget.SecInsetCategoryPreference />
     <SecSwitchPreference android:title="@string/unica_boot_sound_title" android:key="unica_boot_sound" settings:controller="io.mesalabs.unica.settings.ui.BootSoundPreferenceController" />
 </PreferenceScreen>

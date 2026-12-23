@@ -36,6 +36,8 @@
     <string name="unica_keybox_toast_not_gak">Keybox is not signed by Google.</string>
     <string name="unica_keybox_toast_not_valid">Keybox file not valid.</string>
     <string name="unica_launcher_anim_type_title">Launcher animation type</string>
+    <string name="unica_secure_lock_panel_summary">The notification and quick panel cannot be pulled down while a PIN, pattern or password is required.</string>
+    <string name="unica_secure_lock_panel_title">Block the panel on the secure lock screen</string>
     <string name="unica_max_refresh_rate_title">Force peak refresh rate</string>
     <string name="unica_menu_item_reboot_download_title">Reboot to Download</string>
     <string name="unica_menu_item_reboot_fastboot_title">Reboot to Fastboot</string>
