@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">Να επιτρέπεται η υποβάθμιση εφαρμογών</string>
     <string name="unica_allow_sdkbypass_title">Απενεργοποίηση αποκλεισμού χαμηλού Target SDK</string>
+    <string name="unica_animation_speed_off">Ανενεργό</string>
+    <string name="unica_animation_speed_title">Ταχύτητα κίνησης</string>
     <string name="unica_asks_title">Απενεργοποίηση ASKS</string>
     <string name="unica_boot_sound_title">Αναπαραγωγή ήχου εκκίνησης</string>
     <string name="unica_device_name_title">Όνομα συσκευής</string>
+    <string name="unica_charging_info_summary">Εμφάνισή τους δίπλα στο κείμενο φόρτισης στην οθόνη κλειδώματος.</string>
+    <string name="unica_charging_info_title">Ρεύμα φόρτισης και θερμοκρασία</string>
+    <string name="unica_dexopt_done">Ολοκληρώθηκε.</string>
+    <string name="unica_dexopt_progress">%s εφαρμογές</string>
+    <string name="unica_dexopt_summary">Μεταγλωττίζει τον κώδικα που χρησιμοποιείτε περισσότερο σε κάθε εφαρμογή, ώστε οι εφαρμογές να ανοίγουν πιο γρήγορα και να λειτουργούν πιο ομαλά. Το σύστημα το κάνει αυτό και τη νύχτα κατά τη φόρτιση. Το τηλέφωνο μπορεί να ζεσταθεί και να γίνει αργό μέχρι να ολοκληρωθεί.</string>
+    <string name="unica_dexopt_title">Βελτιστοποίηση εφαρμογών</string>
+    <string name="unica_dexopt_wait">%s εφαρμογές, αναμονή να κρυώσει ή να φορτίσει το τηλέφωνο</string>
     <string name="unica_dialog_reboot_msg">Για να εφαρμοστούν οι αλλαγές, απαιτείται επανεκκίνηση.</string>
     <string name="unica_dialog_reboot_negative">Όχι τώρα</string>
     <string name="unica_dialog_reboot_positive">Επανεκκίνηση</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">Το Keybox δεν είναι υπογεγραμμένο από την Google.</string>
     <string name="unica_keybox_toast_not_valid">Το αρχείο Keybox δεν είναι έγκυρο.</string>
     <string name="unica_launcher_anim_type_title">Τύπος animation του Launcher</string>
+    <string name="unica_secure_lock_panel_summary">Ο πίνακας ειδοποιήσεων και ο γρήγορος πίνακας δεν μπορούν να συρθούν προς τα κάτω όσο απαιτείται PIN, μοτίβο ή κωδικός πρόσβασης.</string>
+    <string name="unica_secure_lock_panel_title">Αποκλεισμός του πίνακα στην ασφαλή οθόνη κλειδώματος</string>
     <string name="unica_max_refresh_rate_title">Εξαναγκασμός μέγιστου ρυθμού ανανέωσης</string>
     <string name="unica_menu_item_reboot_download_title">Επανεκκίνηση σε Download</string>
     <string name="unica_menu_item_reboot_fastboot_title">Επανεκκίνηση σε Fastboot</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">Απενεργοποίηση ανίχνευσης στιγμιότυπου οθόνης</string>
     <string name="unica_spoof_settings_title">Ρυθμίσεις πλαστογράφησης</string>
     <string name="unica_ui_settings_title">Ρυθμίσεις διεπαφής</string>
+    <string name="unica_statusbar_sleep_title">Διπλό πάτημα στη γραμμή κατάστασης για απενεργοποίηση της οθόνης</string>
     <string name="unica_updates_title">Ενημερώσεις UN1CA</string>
+    <string name="unica_volume_skip_summary">Όταν η οθόνη είναι σβηστή και παίζει μουσική, κρατήστε πατημένο το κουμπί αύξησης της έντασης για το επόμενο κομμάτι ή το κουμπί μείωσης για το προηγούμενο.</string>
+    <string name="unica_volume_skip_title">Αλλαγή κομματιών με τα κουμπιά έντασης</string>
     <string name="unica_vulkan_summary">Αυτή η επιλογή είναι ασταθής και μπορεί να προκαλέσει προβλήματα!</string>
     <string name="unica_vulkan_title">Ενεργοποίηση Vulkan renderer</string>
 </resources>

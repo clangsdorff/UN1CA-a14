@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">允许应用降级安装</string>
     <string name="unica_allow_sdkbypass_title">允许安装低SDK版本应用</string>
+    <string name="unica_animation_speed_off">关闭</string>
+    <string name="unica_animation_speed_title">动画速度</string>
     <string name="unica_asks_title">禁用ASKS</string>
     <string name="unica_boot_sound_title">开机音效</string>
     <string name="unica_device_name_title">设备名称</string>
+    <string name="unica_charging_info_summary">在锁定屏幕的充电文字旁显示。</string>
+    <string name="unica_charging_info_title">充电电流和温度</string>
+    <string name="unica_dexopt_done">已完成。</string>
+    <string name="unica_dexopt_progress">%s 个应用</string>
+    <string name="unica_dexopt_summary">编译每个应用中您最常使用的代码，使应用打开更快、运行更流畅。系统也会在夜间充电时执行此操作。完成之前，手机可能会发热和变慢。</string>
+    <string name="unica_dexopt_title">优化应用</string>
+    <string name="unica_dexopt_wait">%s 个应用，正在等待手机降温或充电</string>
     <string name="unica_dialog_reboot_msg">要应用这些更改，需要重新启动。</string>
     <string name="unica_dialog_reboot_negative">以后再说</string>
     <string name="unica_dialog_reboot_positive">重启</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">Keybox未被Google签名。</string>
     <string name="unica_keybox_toast_not_valid">Keybox文件无效。</string>
     <string name="unica_launcher_anim_type_title">桌面动画类型</string>
+    <string name="unica_secure_lock_panel_summary">需要输入 PIN 码、图案或密码时，无法下拉通知面板和快捷面板。</string>
+    <string name="unica_secure_lock_panel_title">在安全锁定屏幕上禁止下拉面板</string>
     <string name="unica_max_refresh_rate_title">强制使用高刷新率</string>
     <string name="unica_menu_item_reboot_download_title">重启到Download</string>
     <string name="unica_menu_item_reboot_fastboot_title">重启到Fastboot</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">禁用屏幕截图检测</string>
     <string name="unica_spoof_settings_title">伪装设置</string>
     <string name="unica_ui_settings_title">界面设置</string>
+    <string name="unica_statusbar_sleep_title">双击状态栏关闭屏幕</string>
     <string name="unica_updates_title">UN1CA更新</string>
+    <string name="unica_volume_skip_summary">屏幕关闭且正在播放音乐时，长按音量增大键切换到下一曲，长按音量减小键切换到上一曲。</string>
+    <string name="unica_volume_skip_title">使用音量键切换曲目</string>
     <string name="unica_vulkan_summary">此功能不稳定，可能会导致问题！</string>
     <string name="unica_vulkan_title">启用 Vulkan 渲染器</string>
 </resources>

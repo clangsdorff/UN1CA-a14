@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">السماح للتطبيق بالرجوع إلى إصدار أقدم</string>
     <string name="unica_allow_sdkbypass_title">إيقاف الحظر لإصدار SDK المنخفض</string>
+    <string name="unica_animation_speed_off">إيقاف</string>
+    <string name="unica_animation_speed_title">سرعة الرسوم المتحركة</string>
     <string name="unica_asks_title">تعطيل ASKS</string>
     <string name="unica_boot_sound_title">تفعيل صوت الإقلاع</string>
     <string name="unica_device_name_title">اسم الجهاز</string>
+    <string name="unica_charging_info_summary">عرضهما بجوار نص الشحن على شاشة القفل.</string>
+    <string name="unica_charging_info_title">تيار الشحن ودرجة الحرارة</string>
+    <string name="unica_dexopt_done">تم.</string>
+    <string name="unica_dexopt_progress">التطبيقات: %s</string>
+    <string name="unica_dexopt_summary">يجمّع التعليمات البرمجية الأكثر استخدامًا لديك في كل تطبيق، لكي تُفتح التطبيقات أسرع وتعمل بسلاسة أكبر. يقوم النظام بذلك أيضًا ليلاً أثناء الشحن. قد ترتفع حرارة الهاتف ويصبح بطيئًا حتى انتهاء العملية.</string>
+    <string name="unica_dexopt_title">تحسين التطبيقات</string>
+    <string name="unica_dexopt_wait">التطبيقات: %s، في انتظار أن يبرد الهاتف أو يتم شحنه</string>
     <string name="unica_dialog_reboot_msg">لتطبيق التغييرات، يلزم إعادة تشغيل الهاتف.</string>
     <string name="unica_dialog_reboot_negative">ليس الآن</string>
     <string name="unica_dialog_reboot_positive">إعادة تشغيل</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">مِلَف الـ Keybox غير مُوقَّع من Google.</string>
     <string name="unica_keybox_toast_not_valid">مِلَف Keybox غير صالح.</string>
     <string name="unica_launcher_anim_type_title">نوع الرسوم المتحركة للمشغل</string>
+    <string name="unica_secure_lock_panel_summary">لا يمكن سحب لوحة الإشعارات واللوحة السريعة لأسفل عندما يكون رمز PIN أو النقش أو كلمة المرور مطلوبًا.</string>
+    <string name="unica_secure_lock_panel_title">حظر اللوحة على شاشة القفل الآمنة</string>
     <string name="unica_max_refresh_rate_title">فرض الحد الأقصى لمعدل تحديث الشاشة</string>
     <string name="unica_menu_item_reboot_download_title">إعادة التشغيل إلى وضع التحميل</string>
     <string name="unica_menu_item_reboot_fastboot_title">إعادة التشغيل إلى وضع الفاستبوت</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">تعطيل اكتشاف أخذ لقطات الشاشة</string>
     <string name="unica_spoof_settings_title">إعدادات التزييف</string>
     <string name="unica_ui_settings_title">إعدادات واجهة المستخدم</string>
+    <string name="unica_statusbar_sleep_title">النقر مرتين على شريط الحالة لإيقاف تشغيل الشاشة</string>
     <string name="unica_updates_title">تحديثات UN1CA</string>
+    <string name="unica_volume_skip_summary">عندما تكون الشاشة مطفأة والموسيقى قيد التشغيل، اضغط مطولاً على رفع الصوت للمقطع التالي أو خفض الصوت للمقطع السابق.</string>
+    <string name="unica_volume_skip_title">تخطي المقاطع بأزرار مستوى الصوت</string>
     <string name="unica_vulkan_summary">هذا غير مستقر وقد يسبب مشاكل!</string>
     <string name="unica_vulkan_title">تمكين مُصيِّر Vulkan</string>
 </resources>

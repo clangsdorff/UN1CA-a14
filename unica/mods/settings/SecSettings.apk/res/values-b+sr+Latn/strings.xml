@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">Dozvoli vraćanje aplikacija na stariju verziju</string>
     <string name="unica_allow_sdkbypass_title">Onemogući blokiranje aplikacija sa starim ciljnim SDK-om</string>
+    <string name="unica_animation_speed_off">Isključeno</string>
+    <string name="unica_animation_speed_title">Brzina animacije</string>
     <string name="unica_asks_title">Onemogući ASKS</string>
     <string name="unica_boot_sound_title">Pusti zvuk tokom pokretanja uređaja</string>
     <string name="unica_device_name_title">Ime uređaja</string>
+    <string name="unica_charging_info_summary">Prikazuje ih pored teksta o punjenju na zaključanom ekranu.</string>
+    <string name="unica_charging_info_title">Struja punjenja i temperatura</string>
+    <string name="unica_dexopt_done">Gotovo.</string>
+    <string name="unica_dexopt_progress">Aplikacije: %s</string>
+    <string name="unica_dexopt_summary">Kompajlira kôd koji najviše koristite u svakoj aplikaciji, tako da se aplikacije brže otvaraju i rade glatkije. Sistem ovo radi i noću tokom punjenja. Telefon može da se zagreje i uspori dok se ne završi.</string>
+    <string name="unica_dexopt_title">Optimizuj aplikacije</string>
+    <string name="unica_dexopt_wait">Aplikacije: %s, čeka se da se telefon ohladi ili počne da se puni</string>
     <string name="unica_dialog_reboot_msg">Da biste primenili promene, potrebno je ponovno pokretanje.</string>
     <string name="unica_dialog_reboot_negative">Ne sada</string>
     <string name="unica_dialog_reboot_positive">Ponovo pokreni</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">Keybox nije potpisan od strane Google-a.</string>
     <string name="unica_keybox_toast_not_valid">Keybox datoteka nije validna.</string>
     <string name="unica_launcher_anim_type_title">Tip animacije pokretača</string>
+    <string name="unica_secure_lock_panel_summary">Panel sa obaveštenjima i brzi panel ne mogu da se prevuku nadole dok se traži PIN, šablon ili lozinka.</string>
+    <string name="unica_secure_lock_panel_title">Blokiraj panel na bezbednom zaključanom ekranu</string>
     <string name="unica_max_refresh_rate_title">Forsiraj najvišu brzinu osvežavanja</string>
     <string name="unica_menu_item_reboot_download_title">Ponovo pokreni u Download</string>
     <string name="unica_menu_item_reboot_fastboot_title">Ponovo pokreni u Fastboot</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">Onemogući otkrivanje snimanja ekrana</string>
     <string name="unica_spoof_settings_title">Podešavanja lažiranja</string>
     <string name="unica_ui_settings_title">UI podešavanja</string>
+    <string name="unica_statusbar_sleep_title">Dvaput dodirnite statusnu traku da biste isključili ekran</string>
     <string name="unica_updates_title">UN1CA Ažuriranje</string>
+    <string name="unica_volume_skip_summary">Dok je ekran isključen i muzika se reprodukuje, zadržite taster za pojačavanje zvuka za sledeću numeru ili taster za utišavanje za prethodnu.</string>
+    <string name="unica_volume_skip_title">Menjanje numera tasterima za jačinu zvuka</string>
     <string name="unica_vulkan_summary">Ovo je nestabilno i može da izazove probleme!</string>
     <string name="unica_vulkan_title">Omogući Vulkan renderer</string>
 </resources>

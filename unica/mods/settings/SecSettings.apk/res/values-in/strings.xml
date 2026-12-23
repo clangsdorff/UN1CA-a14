@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">Izinkan penurunan versi aplikasi</string>
     <string name="unica_allow_sdkbypass_title">Nonaktifkan blokir SDK target rendah</string>
+    <string name="unica_animation_speed_off">Nonaktif</string>
+    <string name="unica_animation_speed_title">Kecepatan animasi</string>
     <string name="unica_asks_title">Nonaktifkan ASKS</string>
     <string name="unica_boot_sound_title">Aktifkan suara saat dihidupkan</string>
     <string name="unica_device_name_title">Nama perangkat</string>
+    <string name="unica_charging_info_summary">Tampilkan di samping teks pengisian daya pada layar kunci.</string>
+    <string name="unica_charging_info_title">Arus pengisian daya dan suhu</string>
+    <string name="unica_dexopt_done">Selesai.</string>
+    <string name="unica_dexopt_progress">%s aplikasi</string>
+    <string name="unica_dexopt_summary">Mengompilasi kode yang paling sering Anda gunakan di setiap aplikasi, sehingga aplikasi terbuka lebih cepat dan berjalan lebih lancar. Sistem juga melakukannya pada malam hari saat mengisi daya. Ponsel mungkin menjadi hangat dan lambat hingga selesai.</string>
+    <string name="unica_dexopt_title">Optimalkan aplikasi</string>
+    <string name="unica_dexopt_wait">%s aplikasi, menunggu ponsel mendingin atau diisi daya</string>
     <string name="unica_dialog_reboot_msg">Untuk menerapkan perubahan, diperlukan memulai ulang.</string>
     <string name="unica_dialog_reboot_negative">Tidak sekarang</string>
     <string name="unica_dialog_reboot_positive">Mulai ulang</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">Keybox tidak ditandatangani oleh Google.</string>
     <string name="unica_keybox_toast_not_valid">Berkas Keybox tidak valid.</string>
     <string name="unica_launcher_anim_type_title">Jenis animasi peluncur</string>
+    <string name="unica_secure_lock_panel_summary">Panel notifikasi dan panel cepat tidak dapat ditarik ke bawah saat PIN, pola, atau kata sandi diperlukan.</string>
+    <string name="unica_secure_lock_panel_title">Blokir panel pada layar kunci aman</string>
     <string name="unica_max_refresh_rate_title">Paksa laju penyegaran tertinggi</string>
     <string name="unica_menu_item_reboot_download_title">Mulai ulang ke Download</string>
     <string name="unica_menu_item_reboot_fastboot_title">Mulai ulang ke Fastboot</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">Matikan deteksi tangkapan layar</string>
     <string name="unica_spoof_settings_title">Pengaturan spoof</string>
     <string name="unica_ui_settings_title">Pengaturan UI</string>
+    <string name="unica_statusbar_sleep_title">Ketuk dua kali bilah status untuk mematikan layar</string>
     <string name="unica_updates_title">Pembaruan UN1CA</string>
+    <string name="unica_volume_skip_summary">Saat layar mati dan musik sedang diputar, tahan tombol volume naik untuk lagu berikutnya atau volume turun untuk lagu sebelumnya.</string>
+    <string name="unica_volume_skip_title">Ganti lagu dengan tombol volume</string>
     <string name="unica_vulkan_summary">Ini tidak stabil dan mungkin menyebabkan masalah!</string>
     <string name="unica_vulkan_title">Aktifkan perender Vulkan</string>
 </resources>

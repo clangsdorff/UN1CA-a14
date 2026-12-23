@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">Cho phép hạ phiên bản ứng dụng</string>
     <string name="unica_allow_sdkbypass_title">Cho phép cài đặt ứng dụng dành cho Android cũ</string>
+    <string name="unica_animation_speed_off">Tắt</string>
+    <string name="unica_animation_speed_title">Tốc độ hoạt ảnh</string>
     <string name="unica_asks_title">Vô hiệu hóa ASKS</string>
     <string name="unica_boot_sound_title">Phát âm thanh khi bật nguồn</string>
     <string name="unica_device_name_title">Tên thiết bị</string>
+    <string name="unica_charging_info_summary">Hiển thị bên cạnh dòng chữ đang sạc trên màn hình khóa.</string>
+    <string name="unica_charging_info_title">Dòng sạc và nhiệt độ</string>
+    <string name="unica_dexopt_done">Đã xong.</string>
+    <string name="unica_dexopt_progress">%s ứng dụng</string>
+    <string name="unica_dexopt_summary">Biên dịch mã bạn dùng nhiều nhất trong mọi ứng dụng, giúp ứng dụng mở nhanh hơn và chạy mượt hơn. Hệ thống cũng thực hiện việc này vào ban đêm khi đang sạc. Điện thoại có thể nóng lên và chậm cho đến khi hoàn tất.</string>
+    <string name="unica_dexopt_title">Tối ưu hóa ứng dụng</string>
+    <string name="unica_dexopt_wait">%s ứng dụng, đang chờ điện thoại nguội đi hoặc được sạc</string>
     <string name="unica_dialog_reboot_msg">Để áp dụng các thay đổi, cần phải khởi động lại.</string>
     <string name="unica_dialog_reboot_negative">Không phải bây giờ</string>
     <string name="unica_dialog_reboot_positive">Khởi động lại</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">Keybox không được Google ký.</string>
     <string name="unica_keybox_toast_not_valid">Tệp keybox không hợp lệ.</string>
     <string name="unica_launcher_anim_type_title">Kiểu hoạt ảnh của trình khởi chạy</string>
+    <string name="unica_secure_lock_panel_summary">Không thể kéo bảng thông báo và bảng điều khiển nhanh xuống khi đang yêu cầu mã PIN, hình vẽ hoặc mật khẩu.</string>
+    <string name="unica_secure_lock_panel_title">Chặn bảng điều khiển trên màn hình khóa bảo mật</string>
     <string name="unica_max_refresh_rate_title">Buộc tốc độ làm mới cao nhất</string>
     <string name="unica_menu_item_reboot_download_title">Khởi động lại vào Download</string>
     <string name="unica_menu_item_reboot_fastboot_title">Khởi động lại vào Fastboot</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">Vô hiệu hóa phát hiện chụp màn hình</string>
     <string name="unica_spoof_settings_title">Cài đặt làm giả</string>
     <string name="unica_ui_settings_title">Cài đặt giao diện người dùng</string>
+    <string name="unica_statusbar_sleep_title">Nhấn hai lần vào thanh trạng thái để tắt màn hình</string>
     <string name="unica_updates_title">Cập nhật UN1CA</string>
+    <string name="unica_volume_skip_summary">Khi màn hình tắt và đang phát nhạc, giữ nút tăng âm lượng để chuyển bài tiếp theo hoặc nút giảm âm lượng để quay lại bài trước.</string>
+    <string name="unica_volume_skip_title">Chuyển bài bằng phím âm lượng</string>
     <string name="unica_vulkan_summary">Không ổn định và có thể gây ra vấn đề!</string>
     <string name="unica_vulkan_title">Bật trình kết xuất Vulkan</string>
 </resources>

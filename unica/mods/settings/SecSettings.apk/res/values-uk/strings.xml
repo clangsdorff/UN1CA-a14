@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">Дозволити знижувати версію додатків</string>
     <string name="unica_allow_sdkbypass_title">Вимкнути блокування встановлення додатків призначених для старих версій Android</string>
+    <string name="unica_animation_speed_off">Вимкнено</string>
+    <string name="unica_animation_speed_title">Швидкість анімації</string>
     <string name="unica_asks_title">Вимкнути ASKS</string>
     <string name="unica_boot_sound_title">Звук увімкнення телефону</string>
     <string name="unica_device_name_title">Назва пристрою</string>
+    <string name="unica_charging_info_summary">Показувати їх поруч із текстом про заряджання на екрані блокування.</string>
+    <string name="unica_charging_info_title">Струм заряджання та температура</string>
+    <string name="unica_dexopt_done">Готово.</string>
+    <string name="unica_dexopt_progress">Програми: %s</string>
+    <string name="unica_dexopt_summary">Компілює код, який ви використовуєте найчастіше в кожній програмі, щоб програми відкривалися швидше та працювали плавніше. Система також робить це вночі під час заряджання. До завершення телефон може нагріватися та працювати повільніше.</string>
+    <string name="unica_dexopt_title">Оптимізувати програми</string>
+    <string name="unica_dexopt_wait">Програми: %s, очікування, доки телефон охолоне або почне заряджатися</string>
     <string name="unica_dialog_reboot_msg">Для застосування змін потрібне перезавантаження.</string>
     <string name="unica_dialog_reboot_negative">Не зараз</string>
     <string name="unica_dialog_reboot_positive">Перезавантажити</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">Сертифікат не підписаний Google.</string>
     <string name="unica_keybox_toast_not_valid">Файл сертифікату недійсний.</string>
     <string name="unica_launcher_anim_type_title">Тип анімації Головного екрану</string>
+    <string name="unica_secure_lock_panel_summary">Панель сповіщень і швидку панель не можна опустити, поки потрібен PIN-код, ключ або пароль.</string>
+    <string name="unica_secure_lock_panel_title">Блокувати панель на захищеному екрані блокування</string>
     <string name="unica_max_refresh_rate_title">Примусова максимальна частота оновлення екрану</string>
     <string name="unica_menu_item_reboot_download_title">Перезавантажити у Download</string>
     <string name="unica_menu_item_reboot_fastboot_title">Перезавантажити у Fastboot</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">Вимкнути виявлення захоплення екрана</string>
     <string name="unica_spoof_settings_title">Налаштування підробки</string>
     <string name="unica_ui_settings_title">Налаштування інтерфейсу</string>
+    <string name="unica_statusbar_sleep_title">Двічі торкніться рядка стану, щоб вимкнути екран</string>
     <string name="unica_updates_title">Оновлення UN1CA</string>
+    <string name="unica_volume_skip_summary">Коли екран вимкнено й відтворюється музика, утримуйте кнопку збільшення гучності для наступної композиції або кнопку зменшення гучності для попередньої.</string>
+    <string name="unica_volume_skip_title">Перемикання композицій кнопками гучності</string>
     <string name="unica_vulkan_summary">Це нестабільно і може спричинити проблеми!</string>
     <string name="unica_vulkan_title">Увімкнути рендерер Vulkan</string>
 </resources>

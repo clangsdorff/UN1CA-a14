@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">Permitir “downgrade” de apps</string>
     <string name="unica_allow_sdkbypass_title">Habilitar instalação de aplicativos para versões anteriores do Android</string>
+    <string name="unica_animation_speed_off">Desativado</string>
+    <string name="unica_animation_speed_title">Velocidade das animações</string>
     <string name="unica_asks_title">Desabilitar ASKS</string>
     <string name="unica_boot_sound_title">Tocar som de inicialização</string>
     <string name="unica_device_name_title">Nome do dispositivo</string>
+    <string name="unica_charging_info_summary">Mostrar ao lado do texto de carregamento na tela de bloqueio.</string>
+    <string name="unica_charging_info_title">Corrente de carregamento e temperatura</string>
+    <string name="unica_dexopt_done">Concluído.</string>
+    <string name="unica_dexopt_progress">Apps: %s</string>
+    <string name="unica_dexopt_summary">Compila o código que você mais usa em cada app, para que os apps abram mais rápido e rodem com mais fluidez. O sistema também faz isso à noite durante o carregamento. O telefone pode esquentar e ficar lento até terminar.</string>
+    <string name="unica_dexopt_title">Otimizar apps</string>
+    <string name="unica_dexopt_wait">Apps: %s, aguardando o telefone esfriar ou carregar</string>
     <string name="unica_dialog_reboot_msg">Necessário reiniciar para aplicar as alterações.</string>
     <string name="unica_dialog_reboot_negative">Agora não</string>
     <string name="unica_dialog_reboot_positive">Reiniciar</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">Keybox não assinada pelo Google.</string>
     <string name="unica_keybox_toast_not_valid">O arquivo da Keybox não é válido.</string>
     <string name="unica_launcher_anim_type_title">Tipo de animação do launcher</string>
+    <string name="unica_secure_lock_panel_summary">Não é possível puxar para baixo o painel de notificações e o painel rápido enquanto um PIN, padrão ou senha for exigido.</string>
+    <string name="unica_secure_lock_panel_title">Bloquear o painel na tela de bloqueio segura</string>
     <string name="unica_max_refresh_rate_title">Forçar taxa de atualização máxima</string>
     <string name="unica_menu_item_reboot_download_title">Reiniciar em modo Download</string>
     <string name="unica_menu_item_reboot_fastboot_title">Reiniciar em modo Fastboot</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">Desativar detecção de captura de tela</string>
     <string name="unica_spoof_settings_title">Configurações de spoof</string>
     <string name="unica_ui_settings_title">Configurações da interface</string>
+    <string name="unica_statusbar_sleep_title">Toque duas vezes na barra de status para desligar a tela</string>
     <string name="unica_updates_title">Atualizações da UN1CA</string>
+    <string name="unica_volume_skip_summary">Com a tela desligada e música tocando, mantenha pressionado o botão de aumentar volume para a próxima faixa ou o de diminuir volume para a anterior.</string>
+    <string name="unica_volume_skip_title">Mudar de faixa com os botões de volume</string>
     <string name="unica_vulkan_summary">Isto é instável e pode causar problemas!</string>
     <string name="unica_vulkan_title">Habilitar renderizador Vulkan</string>
 </resources>

@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">ऐप्लिकेशन को पिछले वर्ज़न पर जाने की अनुमति दें</string>
     <string name="unica_allow_sdkbypass_title">कम टारगेट SDK ब्लॉक बंद करें</string>
+    <string name="unica_animation_speed_off">बंद</string>
+    <string name="unica_animation_speed_title">एनीमेशन की गति</string>
     <string name="unica_asks_title">ASKS बंद करें</string>
     <string name="unica_boot_sound_title">पावर ऑन करते समय आवाज़ चालू करें</string>
     <string name="unica_device_name_title">डिवाइस का नाम</string>
+    <string name="unica_charging_info_summary">इन्हें लॉक स्क्रीन पर चार्जिंग टेक्स्ट के बगल में दिखाएं।</string>
+    <string name="unica_charging_info_title">चार्जिंग करंट और तापमान</string>
+    <string name="unica_dexopt_done">पूरा हुआ।</string>
+    <string name="unica_dexopt_progress">%s ऐप्स</string>
+    <string name="unica_dexopt_summary">हर ऐप का वह कोड कंपाइल करता है जिसका आप सबसे ज़्यादा इस्तेमाल करते हैं, ताकि ऐप्स तेज़ी से खुलें और आसानी से चलें। सिस्टम यह काम रात में चार्जिंग के दौरान भी करता है। पूरा होने तक फ़ोन गर्म और धीमा हो सकता है।</string>
+    <string name="unica_dexopt_title">ऐप्स ऑप्टिमाइज़ करें</string>
+    <string name="unica_dexopt_wait">%s ऐप्स, फ़ोन के ठंडा होने या चार्ज होने का इंतज़ार किया जा रहा है</string>
     <string name="unica_dialog_reboot_msg">बदलाव लागू करने के लिए रीस्टार्ट करना ज़रूरी है।</string>
     <string name="unica_dialog_reboot_negative">अभी नहीं</string>
     <string name="unica_dialog_reboot_positive">रीस्टार्ट</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">कीबॉक्स पर गूगल का साइन नहीं है।</string>
     <string name="unica_keybox_toast_not_valid">कीबॉक्स फ़ाइल मान्य नहीं है।</string>
     <string name="unica_launcher_anim_type_title">लॉन्चर एनीमेशन टाइप</string>
+    <string name="unica_secure_lock_panel_summary">PIN, पैटर्न या पासवर्ड की ज़रूरत होने पर नोटिफ़िकेशन पैनल और क्विक पैनल को नीचे नहीं खींचा जा सकता।</string>
+    <string name="unica_secure_lock_panel_title">सुरक्षित लॉक स्क्रीन पर पैनल ब्लॉक करें</string>
     <string name="unica_max_refresh_rate_title">अधिकतम रीफ़्रेश दर बाध्य करें</string>
     <string name="unica_menu_item_reboot_download_title">डाउनलोड में रीस्टार्ट करें</string>
     <string name="unica_menu_item_reboot_fastboot_title">फास्टबूट में रीस्टार्ट करें</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">स्क्रीन कैप्चर पहचान अक्षम करें</string>
     <string name="unica_spoof_settings_title">स्पूफ सेटिंग</string>
     <string name="unica_ui_settings_title">यूआई सेटिंग</string>
+    <string name="unica_statusbar_sleep_title">स्क्रीन बंद करने के लिए स्टेटस बार पर दो बार टैप करें</string>
     <string name="unica_updates_title">UN1CA अपडेट</string>
+    <string name="unica_volume_skip_summary">जब स्क्रीन बंद हो और संगीत चल रहा हो, तो अगले ट्रैक के लिए वॉल्यूम बढ़ाने वाला बटन या पिछले ट्रैक के लिए वॉल्यूम घटाने वाला बटन दबाकर रखें।</string>
+    <string name="unica_volume_skip_title">वॉल्यूम बटन से ट्रैक बदलें</string>
     <string name="unica_vulkan_summary">यह अस्थिर है और इससे समस्याएं उत्पन्न हो सकती हैं!</string>
     <string name="unica_vulkan_title">वल्कन रेंडरर सक्षम करें</string>
 </resources>

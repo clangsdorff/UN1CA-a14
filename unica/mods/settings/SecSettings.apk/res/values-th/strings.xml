@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="unica_allow_downgrade_title">อนุญาตให้ติดตั้งแอพที่เวอร์ชั่นเก่ากว่า</string>
+    <string name="unica_animation_speed_off">ปิด</string>
+    <string name="unica_animation_speed_title">ความเร็วภาพเคลื่อนไหว</string>
     <string name="unica_asks_title">ปิด ASKS</string>
     <string name="unica_boot_sound_title">เล่นเสียงขณะบูตเครื่อง</string>
     <string name="unica_device_name_title">ชื่ออุปกรณ์</string>
+    <string name="unica_charging_info_summary">แสดงไว้ข้างข้อความการชาร์จบนหน้าจอล็อค</string>
+    <string name="unica_charging_info_title">กระแสไฟชาร์จและอุณหภูมิ</string>
+    <string name="unica_dexopt_done">เสร็จแล้ว</string>
+    <string name="unica_dexopt_progress">%s แอพ</string>
+    <string name="unica_dexopt_summary">คอมไพล์โค้ดที่คุณใช้บ่อยที่สุดในทุกแอพ เพื่อให้แอพเปิดเร็วขึ้นและทำงานลื่นไหลขึ้น ระบบจะทำสิ่งนี้ในตอนกลางคืนขณะชาร์จด้วย โทรศัพท์อาจร้อนและทำงานช้าจนกว่าจะเสร็จ</string>
+    <string name="unica_dexopt_title">เพิ่มประสิทธิภาพแอพ</string>
+    <string name="unica_dexopt_wait">%s แอพ กำลังรอให้โทรศัพท์เย็นลงหรือชาร์จ</string>
     <string name="unica_dialog_reboot_msg">ต้องรีสตาร์ทเพื่อปรับใช้การตั้งค่านี้</string>
     <string name="unica_dialog_reboot_negative">ไม่ใช่ตอนนี้</string>
     <string name="unica_dialog_reboot_positive">รีสตาร์ท</string>
@@ -11,6 +20,8 @@
     <string name="unica_extra_settings_title">การตั้งค่าเพิ่มเติม</string>
     <string name="unica_games_spoof_title">ปลดล็อค FPS ที่สูงขี้นในเกม</string>
     <string name="unica_keybox_toast_error">มีปัญหาบางอย่างเกิดขึ้น</string>
+    <string name="unica_secure_lock_panel_summary">ไม่สามารถดึงแผงการแจ้งเตือนและแผงด่วนลงได้ในขณะที่ต้องใส่ PIN รูปแบบ หรือรหัสผ่าน</string>
+    <string name="unica_secure_lock_panel_title">บล็อกแผงบนหน้าจอล็อคแบบปลอดภัย</string>
     <string name="unica_max_refresh_rate_title">บังคับให้รีเฟรชเรทหน้าจอสูงตลอด</string>
     <string name="unica_native_blur_title">เปิดใช้งาน live blur</string>
     <string name="unica_pif_toast_checking">กำลังตรวจสอบอัพเดท</string>
@@ -22,5 +33,8 @@
     <string name="unica_settings_title">การตั้งค่า UN1CA</string>
     <string name="unica_spoof_settings_title">การตั้งค่าสปูฟ</string>
     <string name="unica_ui_settings_title">การตั้งค่า UI</string>
+    <string name="unica_statusbar_sleep_title">แตะแถบสถานะสองครั้งเพื่อปิดหน้าจอ</string>
     <string name="unica_updates_title">อัพเดท UN1CA</string>
+    <string name="unica_volume_skip_summary">ขณะที่หน้าจอปิดและกำลังเล่นเพลง ให้กดปุ่มเพิ่มระดับเสียงค้างไว้เพื่อไปยังเพลงถัดไป หรือปุ่มลดระดับเสียงเพื่อกลับไปเพลงก่อนหน้า</string>
+    <string name="unica_volume_skip_title">ข้ามเพลงด้วยปุ่มปรับระดับเสียง</string>
 </resources>

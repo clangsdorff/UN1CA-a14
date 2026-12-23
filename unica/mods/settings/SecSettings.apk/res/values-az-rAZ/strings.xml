@@ -2,9 +2,18 @@
 <resources>
     <string name="unica_allow_downgrade_title">Tətbiq versiyasının aşağı salınmasına icazə ver</string>
     <string name="unica_allow_sdkbypass_title">Tətbiqlərdə SDK versiya məhdudiyyətini deaktiv et</string>
+    <string name="unica_animation_speed_off">Deaktiv</string>
+    <string name="unica_animation_speed_title">Animasiya sürəti</string>
     <string name="unica_asks_title">ASKS-i deaktiv et</string>
     <string name="unica_boot_sound_title">Telefonu başladarkən səs effektini çal</string>
     <string name="unica_device_name_title">Cihaz adı</string>
+    <string name="unica_charging_info_summary">Onları kilid ekranında şarj yazısının yanında göstərin.</string>
+    <string name="unica_charging_info_title">Şarj cərəyanı və temperatur</string>
+    <string name="unica_dexopt_done">Tamamlandı.</string>
+    <string name="unica_dexopt_progress">%s tətbiq</string>
+    <string name="unica_dexopt_summary">Hər tətbiqdə ən çox istifadə etdiyiniz kodu kompilyasiya edir ki, tətbiqlər daha sürətli açılsın və daha rəvan işləsin. Sistem bunu gecələr şarj zamanı da edir. Proses bitənə qədər telefon qıza və yavaşlaya bilər.</string>
+    <string name="unica_dexopt_title">Tətbiqləri optimallaşdır</string>
+    <string name="unica_dexopt_wait">%s tətbiq, telefonun soyuması və ya şarj olması gözlənilir</string>
     <string name="unica_dialog_reboot_msg">Dəyişiklikləri tətbiq etmək üçün yenidən başlatma tələb olunur.</string>
     <string name="unica_dialog_reboot_negative">İndi yox</string>
     <string name="unica_dialog_reboot_positive">Yenidən başlat</string>
@@ -30,6 +39,8 @@
     <string name="unica_keybox_toast_not_gak">Keybox Google tərəfindən imzalanmayıb.</string>
     <string name="unica_keybox_toast_not_valid">Keybox faylı etibarlı deyil.</string>
     <string name="unica_launcher_anim_type_title">Launcher animasiyasının tipi</string>
+    <string name="unica_secure_lock_panel_summary">PIN, qrafik açar və ya parol tələb olunarkən bildiriş paneli və sürətli panel aşağı çəkilə bilməz.</string>
+    <string name="unica_secure_lock_panel_title">Təhlükəsiz kilid ekranında paneli blokla</string>
     <string name="unica_max_refresh_rate_title">Ən yüksək yeniləmə tezliyinə məcbur et</string>
     <string name="unica_menu_item_reboot_download_title">Download rejimində yenidən başladın</string>
     <string name="unica_menu_item_reboot_fastboot_title">Fastboot rejimində yenidən başladın</string>
@@ -53,7 +64,10 @@
     <string name="unica_ss_detection_title">Ekran görüntüsü aşkarlanmasını deaktiv et</string>
     <string name="unica_spoof_settings_title">Saxtalaşdırma parametrləri</string>
     <string name="unica_ui_settings_title">İstifadəçi interfeysi parametrləri</string>
+    <string name="unica_statusbar_sleep_title">Ekranı söndürmək üçün status panelinə iki dəfə toxunun</string>
     <string name="unica_updates_title">UN1CA Yeniləmələri</string>
+    <string name="unica_volume_skip_summary">Ekran sönülü ikən musiqi oxunarkən növbəti trek üçün səsi artırma, əvvəlki trek üçün səsi azaltma düyməsini basıb saxlayın.</string>
+    <string name="unica_volume_skip_title">Səs düymələri ilə trekləri dəyişin</string>
     <string name="unica_vulkan_summary">Bu stabil deyil və problemlərə səbəb ola bilər!</string>
     <string name="unica_vulkan_title">Vulkan renderini aktiv et</string>
 </resources>
