@@ -545,6 +545,75 @@ IS_SPARSE_IMAGE()
     [[ "$(READ_BYTES_AT "$FILE" "0" "4")" == "ed26ff3a" ]]
 }
 
+# EXTRACT_IMAGE <image> <out dir> <mount dir> <fs_config> <file_context>
+# Copies the contents of an ext4/erofs image into the output directory and writes the raw
+# fs_config/file_context entries, with paths rooted at the mount directory.
+# Falls back to FUSE/debugfs when root permissions are not available.
+EXTRACT_IMAGE()
+{
+    _CHECK_NON_EMPTY_PARAM "IMAGE" "$1" || return 1
+    _CHECK_NON_EMPTY_PARAM "OUT_DIR" "$2" || return 1
+    _CHECK_NON_EMPTY_PARAM "MOUNT_DIR" "$3" || return 1
+    _CHECK_NON_EMPTY_PARAM "FS_CONFIG" "$4" || return 1
+    _CHECK_NON_EMPTY_PARAM "FILE_CONTEXT" "$5" || return 1
+
+    local IMAGE="$1"
+    local OUTPUT="$2"
+    local MOUNT="$3"
+    local FS_CONFIG="$4"
+    local FILE_CONTEXT="$5"
+    local FS_TYPE
+    local SUDO=""
+
+    FS_TYPE="$(GET_IMAGE_FILE_SYSTEM "$IMAGE")"
+
+    if sudo -n -v &> /dev/null || { [ -t 0 ] && sudo -v 2> /dev/null; }; then
+        SUDO="sudo"
+    fi
+
+    mkdir -p "$OUTPUT" "$MOUNT"
+
+    if [ ! "$SUDO" ] && [[ "$FS_TYPE" == "ext4" ]]; then
+        EVAL "python3 \"$SRC_DIR/scripts/internal/extract_ext4.py\" \"$IMAGE\" \"$OUTPUT\" \"$MOUNT\" \"$FS_CONFIG\" \"$FILE_CONTEXT\"" || return 1
+        return 0
+    fi
+
+    $SUDO umount "$MOUNT" &> /dev/null
+    if [[ "$FS_TYPE" == "erofs" ]]; then
+        EVAL "$SUDO env \"PATH=$PATH\" fuse.erofs \"$IMAGE\" \"$MOUNT\"" || return 1
+    else
+        EVAL "$SUDO mount -o ro \"$IMAGE\" \"$MOUNT\"" || return 1
+    fi
+
+    EVAL "$SUDO cp -a -T \"$MOUNT\" \"$OUTPUT\"" || return 1
+    [ "$SUDO" ] && sudo chown -hR "$(whoami):$(whoami)" "$OUTPUT"
+
+    EVAL "$SUDO find \"$MOUNT\" | $SUDO xargs -I \"{}\" -P \"$(nproc)\" stat -c \"%n %u %g %a capabilities=0x0\" \"{}\" > \"$FS_CONFIG\"" || return 1
+    EVAL "$SUDO find \"$MOUNT\" | $SUDO xargs -I \"{}\" -P \"$(nproc)\" sh -c 'echo \"\$1 \$(getfattr -n security.selinux --only-values -h --absolute-names \"\$1\")\"' \"sh\" \"{}\" > \"$FILE_CONTEXT\"" || return 1
+
+    if [ "$SUDO" ]; then
+        EVAL "sudo umount \"$MOUNT\"" || return 1
+    else
+        EVAL "fusermount3 -u \"$MOUNT\"" || return 1
+    fi
+}
+
+# GET_IMAGE_FILE_SYSTEM <image>
+# Returns the file system type of the supplied image.
+GET_IMAGE_FILE_SYSTEM()
+{
+    # https://android.googlesource.com/platform/external/e2fsprogs/+/refs/tags/android-15.0.0_r1/lib/ext2fs/ext2_fs.h#83
+    if [[ "$(READ_BYTES_AT "$1" "1080" "2")" == "ef53" ]]; then
+        echo "ext4"
+    # https://android.googlesource.com/platform/external/f2fs-tools/+/refs/tags/android-15.0.0_r1/include/f2fs_fs.h#395
+    elif [[ "$(READ_BYTES_AT "$1" "1024" "4")" == "f2f52010" ]]; then
+        echo "f2fs"
+    # https://android.googlesource.com/platform/external/erofs-utils/+/refs/tags/android-15.0.0_r1/include/erofs_fs.h#12
+    elif [[ "$(READ_BYTES_AT "$1" "1024" "4")" == "e0f5e1e2" ]]; then
+        echo "erofs"
+    fi
+}
+
 # IS_VALID_PARTITION_NAME <partition>
 # Returns whether or not the supplied partition name is valid.
 IS_VALID_PARTITION_NAME()
