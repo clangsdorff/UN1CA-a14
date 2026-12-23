@@ -5,7 +5,7 @@ GET_URL()
 
     local KERNEL_URL="https://api.github.com/repos/clangsdorff/langsdorffkernel/releases/latest"
 
-    curl -s --retry 3 "$KERNEL_URL" | jq -r --arg i "$1" '.assets[] | select(.name | test($i)) | .browser_download_url' | head -n 1
+    curl -sL --retry 3 "$KERNEL_URL" | jq -r --arg i "$1" '.assets[] | select(.name | test($i)) | .browser_download_url' | head -n 1
 }
 # ]
 
