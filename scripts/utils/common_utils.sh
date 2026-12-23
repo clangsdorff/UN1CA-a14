@@ -525,7 +525,7 @@ GET_PROP()
 
     local PROP="$1"
     # shellcheck disable=SC2086
-    cat $FILES 2> /dev/null | sed -n "s/^$PROP=//p" | head -n 1
+    (IFS=$'\n'; cat $FILES 2> /dev/null) | sed -n "s/^$PROP=//p" | head -n 1
 }
 
 # IS_SPARSE_IMAGE <file>
@@ -567,13 +567,16 @@ EXTRACT_IMAGE()
 
     FS_TYPE="$(GET_IMAGE_FILE_SYSTEM "$IMAGE")"
 
-    if sudo -n -v &> /dev/null || { [ -t 0 ] && sudo -v 2> /dev/null; }; then
-        SUDO="sudo"
+    # macOS can mount none of these file systems
+    if [[ "$OSTYPE" != "darwin"* ]]; then
+        if sudo -n -v &> /dev/null || { [ -t 0 ] && sudo -v 2> /dev/null; }; then
+            SUDO="sudo"
+        fi
     fi
 
     mkdir -p "$OUTPUT" "$MOUNT"
 
-    if [ ! "$SUDO" ] && [[ "$FS_TYPE" != "erofs" ]]; then
+    if [ ! "$SUDO" ] && { [[ "$FS_TYPE" != "erofs" ]] || [[ "$OSTYPE" == "darwin"* ]]; }; then
         EVAL "python3 \"$SRC_DIR/scripts/internal/extract_${FS_TYPE}.py\" \"$IMAGE\" \"$OUTPUT\" \"$MOUNT\" \"$FS_CONFIG\" \"$FILE_CONTEXT\"" || return 1
         return 0
     fi
@@ -611,6 +614,17 @@ GET_IMAGE_FILE_SYSTEM()
     # https://android.googlesource.com/platform/external/erofs-utils/+/refs/tags/android-15.0.0_r1/include/erofs_fs.h#12
     elif [[ "$(READ_BYTES_AT "$1" "1024" "4")" == "e0f5e1e2" ]]; then
         echo "erofs"
+    fi
+}
+
+# GET_TOTAL_MEMORY
+# Returns the amount of system memory in MB.
+GET_TOTAL_MEMORY()
+{
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        echo "$(($(sysctl -n hw.memsize) / 1048576))"
+    else
+        awk '/MemTotal/ { print int($2 / 1024) }' /proc/meminfo
     fi
 }
 

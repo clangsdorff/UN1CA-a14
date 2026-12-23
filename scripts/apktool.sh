@@ -127,7 +127,7 @@ PREPARE_SCRIPT()
         shift
     done
 
-    MEM_TOTAL_MB="$(awk '/MemTotal/ { print int($2 / 1024) }' /proc/meminfo)"
+    MEM_TOTAL_MB="$(GET_TOTAL_MEMORY)"
 
     if [ "$JOBS" -gt "1" ]; then
         # Split 3/4 of total system memory between the requested instances

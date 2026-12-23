@@ -112,6 +112,12 @@ fi
 OUT_DIR="$SRC_DIR/out"
 TOOLS_DIR="$OUT_DIR/tools"
 
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    export SRC_DIR OUT_DIR TOOLS_DIR
+    source "$SRC_DIR/external/macos/env.sh" || exit 1
+    exec bash "$SRC_DIR/external/macos/make.sh" "$@"
+fi
+
 mkdir -p "$TOOLS_DIR/bin"
 
 ANDROID_TOOLS=true
