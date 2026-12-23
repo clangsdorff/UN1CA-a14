@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Runs mkfs.erofs with the Android options of the UN1CA build, feeding it a tar stream with the metadata
+
+import argparse
+import os
+import shutil
+import stat
+import subprocess
+import sys
+
+import erofs
+from android_fs import Metadata, capability
+
+MKFS = os.path.join(os.environ["MACPORTS_PREFIX"], "bin/mkfs.erofs")
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-z", dest="compression", required=True)
+parser.add_argument("-b", dest="block_size", required=True)
+parser.add_argument("-T", dest="timestamp", type=int, required=True)
+parser.add_argument("--mount-point", required=True)
+parser.add_argument("--fs-config-file", required=True)
+parser.add_argument("--file-contexts", required=True)
+parser.add_argument("--block-list-file")
+parser.add_argument("image")
+parser.add_argument("source")
+args = parser.parse_args()
+
+source = args.source.rstrip("/")
+
+
+def record(key, value):
+    line = b" " + key + b"=" + value + b"\n"
+    size = len(line)
+    while size != len(line) + len(str(size)):
+        size = len(line) + len(str(size))
+    return b"%d" % size + line
+
+
+def header(name, kind, mode, uid, gid, size):
+    fields = b"%s%07o\0%07o\0%07o\0%011o\0%011o\0        %c%s" % (
+        name[:100].ljust(100, b"\0"), mode, uid, gid, size, args.timestamp, kind, b"\0" * 100)
+    fields = (fields + b"ustar\x0000").ljust(512, b"\0")
+    return fields[:148] + b"%06o\0 " % sum(fields) + fields[156:]
+
+
+def padding(size):
+    return b"\0" * (-size % 512)
+
+
+def add(tar, links, path, uid, gid, mode, caps, label):
+    full = source + path
+    info = os.lstat(full)
+    name = os.fsencode(path[1:] or ".")
+    records = [(b"path", name), (b"SCHILY.xattr.security.selinux", label.encode())]
+    if caps:
+        records.append((b"SCHILY.xattr.security.capability", capability(caps)))
+    size = 0
+    if stat.S_ISDIR(info.st_mode):
+        kind = b"5"
+    elif info.st_nlink > 1 and info.st_ino in links:
+        kind = b"1"
+        records.append((b"linkpath", links[info.st_ino]))
+    elif stat.S_ISLNK(info.st_mode):
+        kind = b"2"
+        records.append((b"linkpath", os.readlink(os.fsencode(full))))
+    elif stat.S_ISREG(info.st_mode):
+        kind = b"0"
+        size = info.st_size
+        links[info.st_ino] = name
+    else:
+        sys.exit("Unsupported file type: " + path)
+    if size >= 1 << 33:
+        sys.exit("File too large: " + path)
+    pax = b"".join(record(*r) for r in records)
+    tar.write(header(b"pax", b"x", 0o644, 0, 0, len(pax)) + pax + padding(len(pax)))
+    tar.write(header(name, kind, mode, uid, gid, size))
+    if size:
+        with open(full, "rb") as f:
+            shutil.copyfileobj(f, tar, 1 << 20)
+        tar.write(padding(size))
+
+
+files = Metadata(args.mount_point, args.fs_config_file, args.file_contexts).files(source)
+algorithm, _, level = args.compression.partition(",")
+command = [MKFS, "--tar=f", "-z%s,level=%s" % (algorithm, level) if level else "-z" + algorithm,
+           "--workers=" + subprocess.check_output(["nproc"], text=True).strip(), "-b" + args.block_size, "-T%d" % args.timestamp, args.image, "/dev/stdin"]
+with subprocess.Popen(command, stdin=subprocess.PIPE) as mkfs:
+    links = {}
+    for entry in files:
+        add(mkfs.stdin, links, *entry)
+    mkfs.stdin.write(b"\0" * 1024)
+if mkfs.returncode:
+    sys.exit(mkfs.returncode)
+
+if args.block_list_file:
+    with open(args.block_list_file, "w", errors="surrogateescape") as f:
+        for path, inode in sorted(erofs.Image(args.image).walk(), key=lambda item: item[0]):
+            if not stat.S_ISREG(inode.mode) or not inode.size:
+                continue
+            start, count = inode.data_blocks()
+            if count:
+                name = "/" + (args.mount_point.strip("/") + path).lstrip("/")
+                f.write("%s %d%s\n" % (name, start, "-%d" % (start + count - 1) if count > 1 else ""))

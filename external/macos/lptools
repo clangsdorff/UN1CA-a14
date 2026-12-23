@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# lpmake (empty image), lpdump and lpunpack, picked by the name it is run as
+import argparse
+import hashlib
+import os
+import struct
+import sys
+
+# system/core fs_mgr/liblp/include/liblp/metadata_format.h
+SECTOR = 512
+RESERVED = 4096
+GEOMETRY_SIZE = 4096
+ALIGNMENT = 1 << 20
+BLOCK = 4096
+GEOMETRY_MAGIC = 0x616C4467
+HEADER_MAGIC = 0x414C5030
+GEOMETRY = struct.Struct('<II32sIII')
+HEADER = struct.Struct('<IHHI32sI32s12I')
+PARTITION = struct.Struct('<36sIIII')
+EXTENT = struct.Struct('<QIQI')
+GROUP = struct.Struct('<36sIQ')
+DEVICE = struct.Struct('<QIIQ36sI')
+TABLES = (PARTITION, EXTENT, GROUP, DEVICE)
+
+
+def fail(message):
+    sys.exit('%s: %s' % (os.path.basename(sys.argv[0]), message))
+
+
+def encode_name(name):
+    raw = name.encode()
+    if not 0 < len(raw) <= 36:
+        fail('invalid name: %r' % name)
+    return raw
+
+
+def decode_name(raw):
+    return raw.split(b'\0')[0].decode()
+
+
+def lpmake(argv):
+    parser = argparse.ArgumentParser(prog='lpmake', allow_abbrev=False)
+    parser.add_argument('--metadata-size', type=int, required=True)
+    parser.add_argument('--super-name', required=True)
+    parser.add_argument('--metadata-slots', type=int, required=True)
+    parser.add_argument('--device', required=True)
+    parser.add_argument('--group', action='append', default=[])
+    parser.add_argument('--partition', action='append', required=True)
+    parser.add_argument('--output', required=True)
+    args = parser.parse_args(argv)
+
+    name, _, size = args.device.partition(':')
+    if name != args.super_name or not size.isdigit():
+        fail('--device must be %s:SIZE' % args.super_name)
+    size = int(size)
+    max_size = (args.metadata_size + SECTOR - 1) // SECTOR * SECTOR
+    slots = args.metadata_slots
+    if max_size <= 0 or slots <= 0:
+        fail('invalid metadata size or slot count')
+    reserved = RESERVED + 2 * (GEOMETRY_SIZE + max_size * slots)
+    first = (reserved + ALIGNMENT - 1) // ALIGNMENT * ALIGNMENT
+    if size % BLOCK or size < first + BLOCK:
+        fail('invalid device size %d' % size)
+
+    groups = {'default': 0}
+    for spec in args.group:
+        fields = spec.split(':')
+        if len(fields) != 2 or not fields[1].isdigit() or fields[0] in groups:
+            fail('invalid group: %s' % spec)
+        groups[fields[0]] = int(fields[1])
+
+    partitions = {}
+    for spec in args.partition:
+        fields = spec.split(':')
+        if (len(fields) != 4 or fields[1] not in ('none', 'readonly') or fields[2] != '0'
+                or fields[3] not in groups or fields[0] in partitions):
+            fail('invalid partition (only empty ones are supported): %s' % spec)
+        partitions[fields[0]] = (int(fields[1] == 'readonly'), list(groups).index(fields[3]))
+
+    tables = [
+        [PARTITION.pack(encode_name(n), attrs, 0, 0, group)
+         for n, (attrs, group) in partitions.items()],
+        [],
+        [GROUP.pack(encode_name(n), 0, limit) for n, limit in groups.items()],
+        [DEVICE.pack(first // SECTOR, ALIGNMENT, 0, size, encode_name(name), 0)],
+    ]
+    descriptors = []
+    body = b''
+    for entry, rows in zip(TABLES, tables):
+        descriptors += [len(body), len(rows), entry.size]
+        body += b''.join(rows)
+
+    header = bytearray(HEADER.pack(HEADER_MAGIC, 10, 0, HEADER.size, bytes(32), len(body),
+                                   hashlib.sha256(body).digest(), *descriptors))
+    header[12:44] = hashlib.sha256(header).digest()
+    if len(header) + len(body) > max_size:
+        fail('metadata does not fit in %d bytes' % max_size)
+    geometry = bytearray(GEOMETRY.pack(GEOMETRY_MAGIC, GEOMETRY.size, bytes(32),
+                                       max_size, slots, BLOCK))
+    geometry[8:40] = hashlib.sha256(geometry).digest()
+
+    with open(args.output, 'wb') as out:
+        out.write(bytes(geometry).ljust(GEOMETRY_SIZE, b'\0') + header + body)
+
+
+def parse_geometry(f, offset):
+    f.seek(offset)
+    raw = bytearray(f.read(GEOMETRY.size))
+    if len(raw) < GEOMETRY.size:
+        return None
+    magic, size, checksum, max_size, slots, block_size = GEOMETRY.unpack(raw)
+    raw[8:40] = bytes(32)
+    if magic != GEOMETRY_MAGIC or size != GEOMETRY.size or hashlib.sha256(raw).digest() != checksum:
+        return None
+    return max_size, slots, block_size
+
+
+def parse_metadata(f, offset):
+    f.seek(offset)
+    header = bytearray(f.read(HEADER.size))
+    if len(header) < HEADER.size:
+        return None
+    magic, major, minor, header_size, checksum, size, body_checksum, *desc = HEADER.unpack(header)
+    if magic != HEADER_MAGIC or major != 10 or header_size not in (128, 256):
+        return None
+    f.seek(offset)
+    header = bytearray(f.read(header_size))
+    body = f.read(size)
+    header[12:44] = bytes(32)
+    if (hashlib.sha256(header).digest() != checksum
+            or hashlib.sha256(body).digest() != body_checksum):
+        return None
+
+    tables = []
+    for i, entry in enumerate(TABLES):
+        start, count, width = desc[i * 3:i * 3 + 3]
+        tables.append([entry.unpack_from(body, start + n * width) for n in range(count)])
+    partitions, extents, groups, devices = tables
+    return {
+        'version': '%d.%d' % (major, minor),
+        'size': header_size + size,
+        'flags': struct.unpack_from('<I', header, 128)[0] if header_size == 256 else 0,
+        'partitions': [(decode_name(n), attrs, extents[first:first + count], decode_name(groups[g][0]))
+                       for n, attrs, first, count, g in partitions],
+        'groups': [(decode_name(n), flags, limit) for n, flags, limit in groups],
+        'devices': [(decode_name(d[4]), d[0], d[3], d[5]) for d in devices],
+    }
+
+
+def read_image(path, slot=0):
+    with open(path, 'rb') as f:
+        # An empty image starts with the geometry, a raw super has it after the reserved area
+        geometry = parse_geometry(f, 0)
+        empty = geometry is not None
+        if not empty:
+            geometry = (parse_geometry(f, RESERVED)
+                        or parse_geometry(f, RESERVED + GEOMETRY_SIZE))
+        if not geometry:
+            fail('%s: not a raw super image' % path)
+        max_size, slots, _ = geometry
+        if not 0 <= slot < slots:
+            fail('invalid slot %d' % slot)
+        if empty:
+            offsets = [GEOMETRY_SIZE]
+        else:
+            base = RESERVED + 2 * GEOMETRY_SIZE
+            offsets = [base + max_size * slot, base + max_size * (slots + slot)]
+        for offset in offsets:
+            metadata = parse_metadata(f, offset)
+            if metadata:
+                metadata.update(max_size=max_size, slots=slots, empty=empty)
+                return metadata
+    fail('%s: failed to read metadata' % path)
+
+
+def flag_string(flags, names):
+    result = [name for bit, name in enumerate(names) if flags & 1 << bit]
+    result += ['unknown_flag_bit_%d' % bit for bit in range(len(names), 32) if flags & 1 << bit]
+    return ','.join(result) or 'none'
+
+
+def lpdump(argv):
+    parser = argparse.ArgumentParser(prog='lpdump', allow_abbrev=False)
+    parser.add_argument('-s', '--slot', type=int, default=0)
+    parser.add_argument('image')
+    args = parser.parse_args(argv)
+    meta = read_image(args.image, args.slot)
+    rule = '------------------------'
+
+    if meta['slots'] > 1 and not meta['empty']:
+        print('Slot %d:' % args.slot)
+    print('Metadata version: %s' % meta['version'])
+    print('Metadata size: %d bytes' % meta['size'])
+    print('Metadata max size: %d bytes' % meta['max_size'])
+    print('Metadata slot count: %d' % meta['slots'])
+    print('Header flags: %s' % flag_string(meta['flags'], ['virtual_ab_device']))
+    print('Partition table:\n' + rule)
+    layout = []
+    for name, attrs, extents, group in meta['partitions']:
+        print('  Name: %s\n  Group: %s' % (name, group))
+        print('  Attributes: %s' % flag_string(attrs, ['readonly', 'slot-suffixed',
+                                                       'updated', 'disabled']))
+        print('  Extents:')
+        first = 0
+        for sectors, kind, start, device in extents:
+            line = '    %d .. %d ' % (first, first + sectors - 1)
+            first += sectors
+            if kind == 0:
+                line += 'linear %s %d' % (meta['devices'][device][0], start)
+                layout.append((meta['devices'][device][0], start, sectors, name))
+            elif kind == 1:
+                line += 'zero'
+            print(line)
+        print(rule)
+
+    print('Super partition layout:\n' + rule)
+    for device, start, sectors, name in sorted(layout):
+        print('%s: %d .. %d: %s (%d sectors)' % (device, start, start + sectors, name, sectors))
+    print(rule)
+    print('Block device table:\n' + rule)
+    for name, first, size, flags in meta['devices']:
+        print('  Partition name: %s\n  First sector: %d\n  Size: %d bytes' % (name, first, size))
+        print('  Flags: %s\n%s' % (flag_string(flags, ['slot-suffixed']), rule))
+    print('Group table:\n' + rule)
+    for name, flags, limit in meta['groups']:
+        print('  Name: %s\n  Maximum size: %d bytes' % (name, limit))
+        print('  Flags: %s\n%s' % (flag_string(flags, ['slot-suffixed']), rule))
+
+
+def lpunpack(argv):
+    parser = argparse.ArgumentParser(prog='lpunpack', allow_abbrev=False)
+    parser.add_argument('-p', '--partition', action='append')
+    parser.add_argument('-S', '--slot', type=int, default=0)
+    parser.add_argument('image')
+    parser.add_argument('outdir')
+    args = parser.parse_args(argv)
+    meta = read_image(args.image, args.slot)
+    if meta['empty']:
+        fail('%s has no partition data' % args.image)
+
+    names = [p[0] for p in meta['partitions']]
+    for name in args.partition or []:
+        if name not in names:
+            fail('partition not found: %s' % name)
+    os.makedirs(args.outdir, exist_ok=True)
+
+    with open(args.image, 'rb') as f:
+        for name, _, extents, _ in meta['partitions']:
+            if args.partition and name not in args.partition:
+                continue
+            if os.path.basename(name) != name:
+                fail('unsafe partition name: %r' % name)
+            with open(os.path.join(args.outdir, name + '.img'), 'wb') as out:
+                for sectors, kind, start, device in extents:
+                    left = sectors * SECTOR
+                    if kind == 1:
+                        out.seek(left, os.SEEK_CUR)
+                        continue
+                    if kind != 0 or device != 0:
+                        fail('%s: unsupported extent' % name)
+                    f.seek(start * SECTOR)
+                    while left:
+                        chunk = f.read(min(left, 1 << 20))
+                        if not chunk:
+                            fail('%s: image is truncated' % name)
+                        out.write(chunk)
+                        left -= len(chunk)
+                out.truncate()
+
+
+def main():
+    tools = {'lpmake': lpmake, 'lpdump': lpdump, 'lpunpack': lpunpack}
+    tool = tools.get(os.path.basename(sys.argv[0]))
+    if not tool:
+        fail('run as lpmake, lpdump or lpunpack')
+    try:
+        tool(sys.argv[1:])
+    except (OSError, ValueError, IndexError, struct.error) as e:
+        fail(e)
+
+
+if __name__ == '__main__':
+    main()
