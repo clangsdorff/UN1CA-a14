@@ -1,0 +1,40 @@
+From 546170532c74b989212ca78d9e4627254fc20817 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:21:21 +0000
+Subject: [PATCH] WindowManager: keep the forced logs out of logcat
+
+---
+ .../internal/protolog/WmProtoLogGroups.smali        | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/smali_classes4/com/android/internal/protolog/WmProtoLogGroups.smali b/smali_classes4/com/android/internal/protolog/WmProtoLogGroups.smali
+index eef3026..501cb67 100644
+--- a/smali_classes4/com/android/internal/protolog/WmProtoLogGroups.smali
++++ b/smali_classes4/com/android/internal/protolog/WmProtoLogGroups.smali
+@@ -1347,7 +1347,7 @@
+ .end method
+ 
+ .method private constructor blacklist <init>(Ljava/lang/String;IZZZLjava/lang/String;)V
+-    .locals 0
++    .locals 1
+     .annotation system Ldalvik/annotation/MethodParameters;
+         accessFlags = {
+             0x1000,
+@@ -1377,6 +1377,17 @@
+ 
+     invoke-direct {p0, p1, p2}, Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
+ 
++    const-string v0, "WM_FORCE_"
++
++    invoke-virtual {p1, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    const/4 p5, 0x0
++
++    :cond_0
+     iput-boolean p3, p0, Lcom/android/internal/protolog/WmProtoLogGroups;->mEnabled:Z
+ 
+     iput-boolean p4, p0, Lcom/android/internal/protolog/WmProtoLogGroups;->mLogToProto:Z

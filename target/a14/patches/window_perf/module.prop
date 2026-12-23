@@ -1,0 +1,4 @@
+id=window_perf
+name=Window performance patches
+author=Langsdorff
+description=Less window manager overhead on Exynos 850.
