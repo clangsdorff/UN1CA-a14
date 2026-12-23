@@ -73,3 +73,9 @@ system/app/TEEgrisTuiService
 system/etc/sysconfig/preinstalled-packages-com.samsung.sec.android.teegris.tui_service.xml
 system/lib64/libtui_service_jni.so
 "
+
+# Doze exemptions of AI services
+SYSTEM_DEBLOAT+="
+system/etc/sysconfig/samsungcoreservices.xml
+system/etc/sysconfig/samsungintellivoiceservice.xml
+"
