@@ -1,0 +1,2 @@
+# Do not wait for preopted files from the other slot on first boot
+ro.cp_system_other_odex=

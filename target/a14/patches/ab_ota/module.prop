@@ -1,0 +1,4 @@
+id=ab_ota
+name=A/B OTA clean-up
+author=clangsdorff
+description=Remove the A/B update services that stock does not ship.
