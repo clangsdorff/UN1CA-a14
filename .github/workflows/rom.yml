@@ -45,6 +45,15 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      - name: Check the pixeldrain key
+        env:
+          PIXELDRAIN_API_KEY: ${{ secrets.PIXELDRAIN_API_KEY }}
+        run: |
+          if ! curl -sSf --retry 3 -o /dev/null -K - https://pixeldrain.com/api/user <<< "user = \":$PIXELDRAIN_API_KEY\""; then
+            echo "::error::Set the PIXELDRAIN_API_KEY secret to a valid key"
+            exit 1
+          fi
+
       - name: Set up the platform key
         env:
           PK8: ${{ secrets.ROM_SIGNING_KEY_PK8 }}
@@ -291,11 +300,28 @@ jobs:
           cd out/artifact
           sha256sum "$name" > "$name.sha256"
 
+      # The artifact storage of a free account is too small for the zip
       - name: Upload the ROM zip
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: rom-${{ env.TARGET }}${{ inputs.test_key && '-testkey' || '' }}
-          path: out/artifact
-          retention-days: 3
-          compression-level: 0
-          if-no-files-found: error
+        env:
+          PIXELDRAIN_API_KEY: ${{ secrets.PIXELDRAIN_API_KEY }}
+        run: |
+          cd out/artifact
+          zip=(*.zip)
+          for i in 1 2 3; do
+            curl -sS --fail-with-body -K - -T "${zip[0]}" "https://pixeldrain.com/api/file/${zip[0]}" \
+              <<< "user = \":$PIXELDRAIN_API_KEY\"" > "$RUNNER_TEMP/upload.json" && break
+            cat "$RUNNER_TEMP/upload.json"
+            [ "$i" -lt 3 ] || exit 1
+            sleep 30
+          done
+          id="$(jq -er .id "$RUNNER_TEMP/upload.json")"
+          size="$(curl -sSf --retry 3 "https://pixeldrain.com/api/file/$id/info" | jq -r .size)"
+          if [ "$size" != "$(stat -c %s "${zip[0]}")" ]; then
+            echo "::error::The uploaded file has a size of $size"
+            exit 1
+          fi
+          {
+            echo "[${zip[0]}](https://pixeldrain.com/u/$id)"
+            echo
+            echo "SHA-256: \`$(cut -d " " -f 1 "${zip[0]}.sha256")\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
