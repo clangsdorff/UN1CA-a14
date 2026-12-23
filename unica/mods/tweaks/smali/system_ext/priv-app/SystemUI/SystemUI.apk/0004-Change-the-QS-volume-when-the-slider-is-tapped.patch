@@ -1,0 +1,157 @@
+From 43a2e193f32eb485cd32bfcd6e97810611ad9b15 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 18:29:18 +0300
+Subject: [PATCH] Change the QS volume when the slider is tapped
+
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../systemui/qs/bar/VolumeToggleSeekBar.smali | 122 +++++++++++++++++-
+ 1 file changed, 120 insertions(+), 2 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali b/smali_classes2/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
+index 2789a68..9d90723 100644
+--- a/smali_classes2/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
++++ b/smali_classes2/com/android/systemui/qs/bar/VolumeToggleSeekBar.smali
+@@ -311,6 +311,119 @@
+ .end method
+ 
+ 
++.method private final setProgressOnTap(Landroid/view/MotionEvent;)V
++    .locals 4
++
++    iget-boolean v0, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->isTracking:Z
++
++    if-nez v0, :cond_1
++
++    iget-object v0, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->volumeSeekBar:Lcom/android/systemui/qs/bar/VolumeSeekBar;
++
++    if-eqz v0, :cond_1
++
++    iget-object v0, v0, Lcom/android/systemui/qs/bar/VolumeSeekBar;->downPoint:Landroid/graphics/PointF;
++
++    iget v0, v0, Landroid/graphics/PointF;->y:F
++
++    invoke-virtual {p1}, Landroid/view/MotionEvent;->getY()F
++
++    move-result v1
++
++    sub-float/2addr v0, v1
++
++    invoke-static {v0}, Ljava/lang/Math;->abs(F)F
++
++    move-result v0
++
++    iget v1, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->scaledTouchSlop:F
++
++    cmpl-float v0, v0, v1
++
++    if-gtz v0, :cond_1
++
++    invoke-virtual {p0}, Landroid/widget/SeekBar;->getPaddingLeft()I
++
++    move-result v0
++
++    invoke-virtual {p0}, Landroid/widget/SeekBar;->getWidth()I
++
++    move-result v1
++
++    sub-int/2addr v1, v0
++
++    invoke-virtual {p0}, Landroid/widget/SeekBar;->getPaddingRight()I
++
++    move-result v2
++
++    sub-int/2addr v1, v2
++
++    if-lez v1, :cond_1
++
++    invoke-virtual {p1}, Landroid/view/MotionEvent;->getX()F
++
++    move-result v2
++
++    int-to-float v0, v0
++
++    sub-float/2addr v2, v0
++
++    int-to-float v1, v1
++
++    div-float/2addr v2, v1
++
++    const/4 v0, 0x0
++
++    invoke-static {v2, v0}, Ljava/lang/Math;->max(FF)F
++
++    move-result v2
++
++    const/high16 v0, 0x3f800000    # 1.0f
++
++    invoke-static {v2, v0}, Ljava/lang/Math;->min(FF)F
++
++    move-result v2
++
++    invoke-virtual {p0}, Landroid/widget/SeekBar;->getLayoutDirection()I
++
++    move-result v1
++
++    const/4 v3, 0x1
++
++    if-ne v1, v3, :cond_0
++
++    sub-float v2, v0, v2
++
++    :cond_0
++    invoke-virtual {p0}, Landroid/widget/SeekBar;->getMin()I
++
++    move-result v0
++
++    invoke-virtual {p0}, Landroid/widget/SeekBar;->getMax()I
++
++    move-result v1
++
++    sub-int/2addr v1, v0
++
++    int-to-float v1, v1
++
++    mul-float/2addr v2, v1
++
++    invoke-static {v2}, Ljava/lang/Math;->round(F)I
++
++    move-result v1
++
++    add-int/2addr v0, v1
++
++    iput-boolean v3, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->isTracking:Z
++
++    invoke-virtual {p0, v0, v3}, Landroid/widget/SeekBar;->setProgress(IZ)V
++
++    :cond_1
++    return-void
++.end method
++
++
+ # virtual methods
+ .method public final onHoverEvent(Landroid/view/MotionEvent;)Z
+     .locals 3
+@@ -510,15 +623,20 @@
+     return v1
+ 
+     :cond_6
+-    iget-boolean p1, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->isSmartViewPlaying:Z
++    iget-boolean v3, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->isSmartViewPlaying:Z
+ 
+-    if-eqz p1, :cond_8
++    if-eqz v3, :cond_8
+ 
+     :cond_7
+     :goto_1
+     return v1
+ 
+     :cond_8
++    if-ne v0, v1, :cond_d
++
++    invoke-direct {p0, p1}, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->setProgressOnTap(Landroid/view/MotionEvent;)V
++
++    :cond_d
+     iput-boolean v2, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->isTracking:Z
+ 
+     iget-object p1, p0, Lcom/android/systemui/qs/bar/VolumeToggleSeekBar;->seekbarChangeListener:Lcom/android/systemui/qs/bar/VolumeToggleSeekBar$VolumeSeekbarChangeListener;
