@@ -1,0 +1,4 @@
+id=ramplus
+name=RAM Plus default
+author=clangsdorff
+description=Keeps RAM Plus off until the user turns it on.
