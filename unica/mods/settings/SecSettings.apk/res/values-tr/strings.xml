@@ -56,6 +56,8 @@
     <string name="unica_spoof_settings_title">Sistem aldatma ayarları</string>
     <string name="unica_ui_settings_title">Arayüz ayarları</string>
     <string name="unica_updates_title">UN1CA Güncellemeleri</string>
+    <string name="unica_volume_skip_summary">Ekran kapalıyken müzik çalarken sonraki parça için sesi açma, önceki parça için sesi kısma tuşuna basılı tutun.</string>
+    <string name="unica_volume_skip_title">Ses tuşlarıyla parça değiştir</string>
     <string name="unica_vulkan_summary">Stabil değildir ve sorunlara sebep olabilir!</string>
     <string name="unica_vulkan_title">Vulkan işleyicisini etkinleştir</string>
 </resources>
