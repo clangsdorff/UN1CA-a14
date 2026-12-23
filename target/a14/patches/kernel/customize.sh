@@ -4,8 +4,12 @@ GET_URL()
     _CHECK_NON_EMPTY_PARAM "ASSET" "$1" || return 1
 
     local KERNEL_URL="https://api.github.com/repos/clangsdorff/langsdorffkernel/releases/latest"
+    local AUTH=()
 
-    curl -sL --retry 3 "$KERNEL_URL" | jq -r --arg i "$1" '.assets[] | select(.name | test($i)) | .browser_download_url' | head -n 1
+    # The API allows only 60 anonymous requests per hour and IP
+    [ "$GITHUB_TOKEN" ] && AUTH=("-H" "Authorization: Bearer $GITHUB_TOKEN")
+
+    curl -sL --retry 3 "${AUTH[@]}" "$KERNEL_URL" | jq -r --arg i "$1" '.assets[] | select(.name | test($i)) | .browser_download_url' | head -n 1
 }
 # ]
 
