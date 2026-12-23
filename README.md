@@ -105,4 +105,5 @@ A special thanks goes to the following for their invaluable contributions in no 
 - **[Fede2782](https://github.com/Fede2782)** for his contributions and help with Exynos/MTK support
 - **[iDrinkCoffee](https://github.com/iDrinkCoffee-TG)** and **[RisenID](https://github.com/RisenID)** for their support
 - **[LineageOS Team](https://www.lineageos.org/)** for their original [OTA updater implementation](https://github.com/LineageOS/android_packages_apps_Updater)
+- **[el0xren](https://github.com/el0xren)** for the [Dolby Atmos speaker floating feature](https://github.com/el0xren/Samsung_Additional_Features/tree/floatingfeature)
 - *All the UN1CA project forks, contributors, testers and users ❤️*
