@@ -681,11 +681,23 @@
 
     move-result-object v5
 
+    if-eqz v5, :cond_1
+
+    invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v9
+
+    if-nez v9, :cond_1
+
     invoke-virtual {v6, v5}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v5
 
     if-nez v5, :cond_1
+
+    const/4 v5, 0x3
+
+    invoke-static {v1, v5}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->showToast(Landroid/content/Context;I)V
 
     return v16
 
@@ -740,9 +752,18 @@
 
     move-result v6
 
+    if-nez v6, :cond_ec
+
+    const-string v6, "ec"
+
+    invoke-virtual {v6, v5}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+
+    move-result v6
+
     if-eqz v6, :cond_3
 
-    move-object v10, v5
+    :cond_ec
+    move-object v10, v13
 
     move/from16 v13, v21
 
@@ -797,11 +818,23 @@
 
     move-result-object v5
 
+    if-eqz v5, :cond_5
+
+    invoke-virtual {v5}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v9
+
+    if-nez v9, :cond_5
+
     invoke-virtual {v6, v5}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v5
 
     if-nez v5, :cond_5
+
+    const/4 v5, 0x3
+
+    invoke-static {v1, v5}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->showToast(Landroid/content/Context;I)V
 
     return v16
 
@@ -1347,6 +1380,18 @@
 
     move-result-object v4
 
+    :try_start_valid
+    invoke-virtual {v4}, Ljava/security/cert/X509Certificate;->checkValidity()V
+    :try_end_valid
+    .catch Ljava/security/cert/CertificateExpiredException; {:try_start_valid .. :try_end_valid} :catch_expired
+    .catch Ljava/security/cert/CertificateNotYetValidException; {:try_start_valid .. :try_end_valid} :catch_expired
+
+    goto :goto_valid
+
+    :catch_expired
+    return v5
+
+    :goto_valid
     invoke-virtual {v4}, Ljava/security/cert/X509Certificate;->getSerialNumber()Ljava/math/BigInteger;
 
     move-result-object v4
