@@ -1,0 +1,33 @@
+From f2e55fe23b8ca2709d17a7be6b0f4a0ba65577d0 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 18:33:55 +0300
+Subject: [PATCH] SystemUI: keep the fling animation when refling on layout
+
+A quick swipe can lift before the panel window has been laid out. The
+layout listener then cancels the running fling and starts it again, but
+onFlingEnd() treats that cancel as a stuck animation and ends it, so the
+panel jumps fully open. Skip the forced end while a refling is pending.
+
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../systemui/shade/NotificationPanelViewController.smali      | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/smali_classes3/com/android/systemui/shade/NotificationPanelViewController.smali b/smali_classes3/com/android/systemui/shade/NotificationPanelViewController.smali
+index c979eaa..70decf8 100644
+--- a/smali_classes3/com/android/systemui/shade/NotificationPanelViewController.smali
++++ b/smali_classes3/com/android/systemui/shade/NotificationPanelViewController.smali
+@@ -10580,6 +10580,10 @@
+     move v1, v0
+ 
+     :goto_0
++    iget-boolean v2, p0, Lcom/android/systemui/shade/NotificationPanelViewController;->mUpdateFlingOnLayout:Z
++
++    if-nez v2, :cond_3
++
+     iget-object v2, p0, Lcom/android/systemui/shade/NotificationPanelViewController;->mHeightAnimator:Landroid/animation/ValueAnimator;
+ 
+     if-eqz v2, :cond_3
+-- 
+2.56.0
+
