@@ -44,6 +44,15 @@ system/priv-app/DesktopModeUiService
 system/priv-app/KnoxDesktopLauncher
 "
 
+# Samsung AR Emoji
+SYSTEM_DEBLOAT+="
+system/cameradata/aremoji-feature.xml
+system/etc/permissions/com.samsung.feature.aremoji_v2.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.aremoji.xml
+system/priv-app/AREmoji
+system/priv-app/StickerFaceARAvatar
+"
+
 # TEEgris TUI
 SYSTEM_DEBLOAT+="
 system/app/TEEgrisTuiService
