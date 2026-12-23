@@ -105,6 +105,9 @@ export OUT_DIR="$SRC_DIR/out"
 export ODIN_DIR="$OUT_DIR/odin"
 export FW_DIR="$OUT_DIR/fw"
 export TOOLS_DIR="$OUT_DIR/tools"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    source "$SRC_DIR/external/macos/env.sh" || return 1
+fi
 if [[ ":$PATH:" != *":$TOOLS_DIR/bin:"* ]]; then
     export PATH="$TOOLS_DIR/bin:$PATH"
 fi

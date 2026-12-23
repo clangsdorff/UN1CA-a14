@@ -179,13 +179,20 @@ class Inode:
 libraries = {}
 
 
+def library(name, version):
+    path = "lib%s.so.%d" % (name, version)
+    if sys.platform == "darwin":
+        path = "%s/lib/lib%s.%d.dylib" % (os.environ.get("MACPORTS_PREFIX", "/opt/local"), name, version)
+    return libraries.setdefault(name, ctypes.CDLL(path))
+
+
 def decompress(algorithm, src, size):
     dst = ctypes.create_string_buffer(size)
     if algorithm == 1:
-        lib = libraries.setdefault(1, ctypes.CDLL("liblz4.so.1"))
+        lib = library("lz4", 1)
         length = lib.LZ4_decompress_safe(src, dst, len(src), size)
     elif algorithm == 2:
-        lib = libraries.setdefault(2, ctypes.CDLL("libzstd.so.1"))
+        lib = library("zstd", 1)
         lib.ZSTD_decompress.restype = ctypes.c_ssize_t
         length = lib.ZSTD_decompress(dst, ctypes.c_size_t(size), src, ctypes.c_size_t(len(src)))
     else:

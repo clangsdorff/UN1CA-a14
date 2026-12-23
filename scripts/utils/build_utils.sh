@@ -54,12 +54,13 @@ GET_IMAGE_SIZE()
 DEPENDENCIES=(
     "7z" "awk" "basename" "bc" "brotli" "cat" "clang" "cmake"
     "cp" "cpio" "curl" "cut" "dd" "dirname" "du"
-    "file" "getfattr" "git" "grep" "head" "java" "ln"
+    "file" "git" "grep" "head" "java" "ln"
     "lz4" "make" "md5sum" "mkdir" "mv" "perl" "protoc"
     "python3" "rm" "rsync" "sed" "sha1sum" "sort" "split" "stat"
     "tail" "tar" "touch" "tr" "truncate" "unzip"
     "wc" "whoami" "xargs" "xxd" "zip" "zstd"
 )
+[[ "$OSTYPE" == "darwin"* ]] || DEPENDENCIES+=("getfattr")
 MISSING=()
 for d in "${DEPENDENCIES[@]}"; do
     if ! type "$d" &> /dev/null; then
