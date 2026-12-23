@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">Zezwól na obniżanie wersji aplikacji</string>
     <string name="unica_allow_sdkbypass_title">Wyłącz blokadę instalacji aplikacji z niskim poziomem SDK</string>
+    <string name="unica_animation_speed_off">Wyłączone</string>
+    <string name="unica_animation_speed_title">Szybkość animacji</string>
     <string name="unica_asks_title">Wyłącz ASKS</string>
     <string name="unica_device_name_title">Nazwa urządzenia</string>
     <string name="unica_dialog_reboot_msg">Aby zastosować zmiany, wymagane jest ponowne uruchomienie.</string>

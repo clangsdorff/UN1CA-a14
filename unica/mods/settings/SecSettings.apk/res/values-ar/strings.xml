@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">السماح للتطبيق بالرجوع إلى إصدار أقدم</string>
     <string name="unica_allow_sdkbypass_title">إيقاف الحظر لإصدار SDK المنخفض</string>
+    <string name="unica_animation_speed_off">إيقاف</string>
+    <string name="unica_animation_speed_title">سرعة الرسوم المتحركة</string>
     <string name="unica_asks_title">تعطيل ASKS</string>
     <string name="unica_device_name_title">اسم الجهاز</string>
     <string name="unica_dialog_reboot_msg">لتطبيق التغييرات، يلزم إعادة تشغيل الهاتف.</string>

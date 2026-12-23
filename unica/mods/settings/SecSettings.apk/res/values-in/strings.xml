@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">Izinkan penurunan versi aplikasi</string>
     <string name="unica_allow_sdkbypass_title">Nonaktifkan blokir SDK target rendah</string>
+    <string name="unica_animation_speed_off">Nonaktif</string>
+    <string name="unica_animation_speed_title">Kecepatan animasi</string>
     <string name="unica_asks_title">Nonaktifkan ASKS</string>
     <string name="unica_device_name_title">Nama perangkat</string>
     <string name="unica_dialog_reboot_msg">Untuk menerapkan perubahan, diperlukan memulai ulang.</string>

@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">ऐप्लिकेशन को पिछले वर्ज़न पर जाने की अनुमति दें</string>
     <string name="unica_allow_sdkbypass_title">कम टारगेट SDK ब्लॉक बंद करें</string>
+    <string name="unica_animation_speed_off">बंद</string>
+    <string name="unica_animation_speed_title">एनीमेशन की गति</string>
     <string name="unica_asks_title">ASKS बंद करें</string>
     <string name="unica_device_name_title">डिवाइस का नाम</string>
     <string name="unica_dialog_reboot_msg">बदलाव लागू करने के लिए रीस्टार्ट करना ज़रूरी है।</string>

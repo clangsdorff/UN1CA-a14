@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">Dozvoli instaliranje niže verzije aplikacije</string>
     <string name="unica_allow_sdkbypass_title">Isključi blokiranje niže verzije SDK</string>
+    <string name="unica_animation_speed_off">Isključeno</string>
+    <string name="unica_animation_speed_title">Brzina animacije</string>
     <string name="unica_asks_title">Isključi ASKS</string>
     <string name="unica_device_name_title">Ime uređaja</string>
     <string name="unica_dialog_reboot_msg">Da biste primijenili promjene, potrebno je ponovno pokretanje.</string>

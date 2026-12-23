@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">Lejo instalimin e versioneve të vjetra të aplikacioneve</string>
     <string name="unica_allow_sdkbypass_title">Çaktivizo bllokimin për SDK me target të ulët</string>
+    <string name="unica_animation_speed_off">Joaktiv</string>
+    <string name="unica_animation_speed_title">Shpejtësia e animacionit</string>
     <string name="unica_asks_title">Çaktivizo ASKS</string>
     <string name="unica_device_name_title">Emri i pajisjes</string>
     <string name="unica_dialog_reboot_msg">Për të aplikuar ndryshimet, kërkohet një rinisje.</string>

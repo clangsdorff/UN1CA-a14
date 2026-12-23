@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">Permitir “downgrade” de apps</string>
     <string name="unica_allow_sdkbypass_title">Habilitar instalação de aplicativos para versões anteriores do Android</string>
+    <string name="unica_animation_speed_off">Desativado</string>
+    <string name="unica_animation_speed_title">Velocidade das animações</string>
     <string name="unica_asks_title">Desabilitar ASKS</string>
     <string name="unica_device_name_title">Nome do dispositivo</string>
     <string name="unica_dialog_reboot_msg">Necessário reiniciar para aplicar as alterações.</string>

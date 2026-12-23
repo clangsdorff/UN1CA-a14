@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">Abilita downgrade applicazioni</string>
     <string name="unica_allow_sdkbypass_title">Disattiva blocco installazione app legacy</string>
+    <string name="unica_animation_speed_off">Disattivata</string>
+    <string name="unica_animation_speed_title">Velocità animazioni</string>
     <string name="unica_asks_title">Disattiva ASKS</string>
     <string name="unica_device_name_title">Nome dispositivo</string>
     <string name="unica_dialog_reboot_msg">Per applicare le impostazioni, riavvia il dispositivo.</string>

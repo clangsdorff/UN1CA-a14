@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">Cho phép hạ phiên bản ứng dụng</string>
     <string name="unica_allow_sdkbypass_title">Cho phép cài đặt ứng dụng dành cho Android cũ</string>
+    <string name="unica_animation_speed_off">Tắt</string>
+    <string name="unica_animation_speed_title">Tốc độ hoạt ảnh</string>
     <string name="unica_asks_title">Vô hiệu hóa ASKS</string>
     <string name="unica_device_name_title">Tên thiết bị</string>
     <string name="unica_dialog_reboot_msg">Để áp dụng các thay đổi, cần phải khởi động lại.</string>

@@ -2,6 +2,8 @@
 <resources>
     <string name="unica_allow_downgrade_title">اجازه نصب برنامه با نسخه پایین</string>
     <string name="unica_allow_sdkbypass_title">رفع محدودیت نصب برنامه با SDK پایین</string>
+    <string name="unica_animation_speed_off">خاموش</string>
+    <string name="unica_animation_speed_title">سرعت انیمیشن</string>
     <string name="unica_asks_title">غیرفعال کردن ASKS</string>
     <string name="unica_device_name_title">نام دستگاه</string>
     <string name="unica_dialog_reboot_msg">برای اعمال تغییرات، راه‌اندازی مجدد لازم است.</string>
