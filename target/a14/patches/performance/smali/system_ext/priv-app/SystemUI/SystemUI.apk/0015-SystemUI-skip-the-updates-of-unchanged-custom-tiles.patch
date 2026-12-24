@@ -1,0 +1,166 @@
+From c20b69229dd668aa894b4444adcb45978690aebe Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 01:42:31 +0300
+Subject: [PATCH] SystemUI: skip the updates of unchanged custom tiles
+
+Every refresh of a custom tile wraps its icon in a new supplier, which
+has no equals(). The state always looks changed, so opening the panel
+updates 11 tiles three times each without a visible change.
+
+Keep the previous supplier while the icon draws the same pixels at the
+same size.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../systemui/qs/external/CustomTile.smali     | 120 ++++++++++++++++++
+ 1 file changed, 120 insertions(+)
+
+diff --git a/smali_classes2/com/android/systemui/qs/external/CustomTile.smali b/smali_classes2/com/android/systemui/qs/external/CustomTile.smali
+index ba42866..2866ccc 100644
+--- a/smali_classes2/com/android/systemui/qs/external/CustomTile.smali
++++ b/smali_classes2/com/android/systemui/qs/external/CustomTile.smali
+@@ -53,6 +53,18 @@
+ 
+ .field public mIsUnlockAndRun:Z
+ 
++.field public mLastIconBitmap:Landroid/graphics/Bitmap;
++
++.field public mLastIconHeight:I
++
++.field public mLastIconScale:F
++
++.field public mLastIconSec:Z
++
++.field public mLastIconSupplier:Ljava/util/function/Supplier;
++
++.field public mLastIconWidth:I
++
+ .field public final mKey:Lcom/android/systemui/qs/external/TileServiceKey;
+ 
+ .field public mListening:Z
+@@ -2353,6 +2365,10 @@
+ 
+     invoke-direct {v3, p0, v1}, Lcom/android/systemui/qs/external/CustomTile$$ExternalSyntheticLambda3;-><init>(Lcom/android/systemui/qs/external/CustomTile;Landroid/graphics/drawable/Drawable;)V
+ 
++    invoke-virtual {p0, v1, v3}, Lcom/android/systemui/qs/external/CustomTile;->reuseIconSupplier(Landroid/graphics/drawable/Drawable;Ljava/util/function/Supplier;)Ljava/util/function/Supplier;
++
++    move-result-object v3
++
+     iput-object v3, p1, Lcom/android/systemui/plugins/qs/QSTile$State;->iconSupplier:Ljava/util/function/Supplier;
+ 
+     iget-object v1, p0, Lcom/android/systemui/qs/external/CustomTile;->mTile:Landroid/service/quicksettings/Tile;
+@@ -3100,6 +3116,110 @@
+     return-void
+ .end method
+ 
++.method public final reuseIconSupplier(Landroid/graphics/drawable/Drawable;Ljava/util/function/Supplier;)Ljava/util/function/Supplier;
++    .locals 5
++
++    if-eqz p1, :cond_2
++
++    instance-of v0, p1, Landroid/graphics/drawable/Animatable;
++
++    if-nez v0, :cond_2
++
++    invoke-virtual {p1}, Landroid/graphics/drawable/Drawable;->getConstantState()Landroid/graphics/drawable/Drawable$ConstantState;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_2
++
++    iget-object v0, p0, Lcom/android/systemui/qs/tileimpl/QSTileImpl;->mContext:Landroid/content/Context;
++
++    invoke-static {p1, v0}, Lcom/android/systemui/qs/tileimpl/QSTileImpl;->getTileIconBitmap(Landroid/graphics/drawable/Drawable;Landroid/content/Context;)Landroid/graphics/Bitmap;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Landroid/graphics/Bitmap;->getWidth()I
++
++    move-result v2
++
++    const/4 v3, 0x1
++
++    # getTileIconBitmap returns 1x1 when drawing fails
++    if-le v2, v3, :cond_2
++
++    invoke-virtual {p1}, Landroid/graphics/drawable/Drawable;->getIntrinsicWidth()I
++
++    move-result v2
++
++    invoke-virtual {p1}, Landroid/graphics/drawable/Drawable;->getIntrinsicHeight()I
++
++    move-result v3
++
++    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
++
++    move-result-object v0
++
++    # same dimen as the scale in CustomTile$$ExternalSyntheticLambda3
++    const v4, 0x7f070f58
++
++    invoke-virtual {v0, v4}, Landroid/content/res/Resources;->getDimension(I)F
++
++    move-result v0
++
++    iget-object v4, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconSupplier:Ljava/util/function/Supplier;
++
++    if-eqz v4, :cond_0
++
++    iget v4, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconWidth:I
++
++    if-ne v4, v2, :cond_0
++
++    iget v4, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconHeight:I
++
++    if-ne v4, v3, :cond_0
++
++    iget v4, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconScale:F
++
++    cmpl-float v4, v4, v0
++
++    if-nez v4, :cond_0
++
++    iget-boolean v4, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconSec:Z
++
++    iget-boolean p1, p0, Lcom/android/systemui/qs/external/CustomTile;->mIsSecCustomTile:Z
++
++    if-ne v4, p1, :cond_0
++
++    iget-object v4, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconBitmap:Landroid/graphics/Bitmap;
++
++    invoke-virtual {v1, v4}, Landroid/graphics/Bitmap;->sameAs(Landroid/graphics/Bitmap;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_0
++
++    iget-object p0, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconSupplier:Ljava/util/function/Supplier;
++
++    return-object p0
++
++    :cond_0
++    iput-object v1, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconBitmap:Landroid/graphics/Bitmap;
++
++    iput v2, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconWidth:I
++
++    iput v3, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconHeight:I
++
++    iput v0, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconScale:F
++
++    iget-boolean v0, p0, Lcom/android/systemui/qs/external/CustomTile;->mIsSecCustomTile:Z
++
++    iput-boolean v0, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconSec:Z
++
++    iput-object p2, p0, Lcom/android/systemui/qs/external/CustomTile;->mLastIconSupplier:Ljava/util/function/Supplier;
++
++    :cond_2
++    return-object p2
++.end method
++
+ .method public final updateDefaultTileAndIcon()V
+     .locals 10
+ 
+-- 
+2.56.0
+
