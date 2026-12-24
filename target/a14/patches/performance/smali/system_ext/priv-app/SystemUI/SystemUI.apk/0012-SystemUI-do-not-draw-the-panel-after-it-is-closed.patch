@@ -1,0 +1,135 @@
+From 4383545e894e87e6a16667ea69d19889b499ad8b Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 00:59:06 +0300
+Subject: [PATCH] SystemUI: do not draw the panel after it is closed
+
+The panel hides the quick settings when it closes, but its window goes
+away about 40 ms later. The frames in between are empty and make HWUI
+drop every layer of the quick settings, so the next opening renders 30
+layers again in its first frame.
+
+Skip these frames until the window is hidden, for 100 ms at most.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...Controller$$ExternalSyntheticLambda6.smali | 14 ++++
+ .../systemui/shade/ShadeClosedDrawGate.smali  | 81 +++++++++++++++++++
+ 2 files changed, 95 insertions(+)
+ create mode 100644 smali_classes3/com/android/systemui/shade/ShadeClosedDrawGate.smali
+
+diff --git a/smali_classes3/com/android/systemui/shade/NotificationPanelViewController$$ExternalSyntheticLambda6.smali b/smali_classes3/com/android/systemui/shade/NotificationPanelViewController$$ExternalSyntheticLambda6.smali
+index 113c5fb..bef470a 100644
+--- a/smali_classes3/com/android/systemui/shade/NotificationPanelViewController$$ExternalSyntheticLambda6.smali
++++ b/smali_classes3/com/android/systemui/shade/NotificationPanelViewController$$ExternalSyntheticLambda6.smali
+@@ -180,6 +180,20 @@
+ 
+     invoke-virtual {v3, v0}, Landroid/widget/FrameLayout;->post(Ljava/lang/Runnable;)Z
+ 
++    iget v0, p0, Lcom/android/systemui/shade/NotificationPanelViewController;->mBarState:I
++
++    if-nez v0, :cond_5
++
++    new-instance v0, Lcom/android/systemui/shade/ShadeClosedDrawGate;
++
++    invoke-direct {v0, p0}, Lcom/android/systemui/shade/ShadeClosedDrawGate;-><init>(Lcom/android/systemui/shade/NotificationPanelViewController;)V
++
++    invoke-virtual {v3}, Landroid/widget/FrameLayout;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v0}, Landroid/view/ViewTreeObserver;->addOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
++
+     :cond_5
+     iput p1, p0, Lcom/android/systemui/shade/NotificationPanelViewController;->mCurrentPanelState:I
+ 
+diff --git a/smali_classes3/com/android/systemui/shade/ShadeClosedDrawGate.smali b/smali_classes3/com/android/systemui/shade/ShadeClosedDrawGate.smali
+new file mode 100644
+index 0000000..7ae28a5
+--- /dev/null
++++ b/smali_classes3/com/android/systemui/shade/ShadeClosedDrawGate.smali
+@@ -0,0 +1,81 @@
++.class public final Lcom/android/systemui/shade/ShadeClosedDrawGate;
++.super Ljava/lang/Object;
++
++# interfaces
++.implements Landroid/view/ViewTreeObserver$OnPreDrawListener;
++
++
++# instance fields
++.field public final mController:Lcom/android/systemui/shade/NotificationPanelViewController;
++
++.field public final mStart:J
++
++
++# direct methods
++.method public constructor <init>(Lcom/android/systemui/shade/NotificationPanelViewController;)V
++    .locals 2
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/systemui/shade/ShadeClosedDrawGate;->mController:Lcom/android/systemui/shade/NotificationPanelViewController;
++
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++
++    move-result-wide v0
++
++    iput-wide v0, p0, Lcom/android/systemui/shade/ShadeClosedDrawGate;->mStart:J
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final onPreDraw()Z
++    .locals 5
++
++    iget-object v0, p0, Lcom/android/systemui/shade/ShadeClosedDrawGate;->mController:Lcom/android/systemui/shade/NotificationPanelViewController;
++
++    iget v1, v0, Lcom/android/systemui/shade/NotificationPanelViewController;->mCurrentPanelState:I
++
++    if-nez v1, :cond_0
++
++    iget v1, v0, Lcom/android/systemui/shade/NotificationPanelViewController;->mBarState:I
++
++    if-nez v1, :cond_0
++
++    iget-boolean v1, v0, Lcom/android/systemui/shade/NotificationPanelViewController;->mHeadsUpPinnedMode:Z
++
++    if-nez v1, :cond_0
++
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++
++    move-result-wide v1
++
++    iget-wide v3, p0, Lcom/android/systemui/shade/ShadeClosedDrawGate;->mStart:J
++
++    sub-long/2addr v1, v3
++
++    # the window is hidden about 40 ms after the panel closes
++    const-wide/16 v3, 0x64
++
++    cmp-long v1, v1, v3
++
++    if-gez v1, :cond_0
++
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_0
++    iget-object v0, v0, Lcom/android/systemui/shade/NotificationPanelViewController;->mView:Lcom/android/systemui/shade/NotificationPanelView;
++
++    invoke-virtual {v0}, Landroid/widget/FrameLayout;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
++
++    move-result-object v0
++
++    invoke-virtual {v0, p0}, Landroid/view/ViewTreeObserver;->removeOnPreDrawListener(Landroid/view/ViewTreeObserver$OnPreDrawListener;)V
++
++    const/4 p0, 0x1
++
++    return p0
++.end method
+-- 
+2.56.0
+
