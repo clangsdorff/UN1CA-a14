@@ -444,7 +444,12 @@ DELETE_FROM_WORK_DIR()
     rm -rf "$FILE_PATH"
 
     # _debloat and the APK builds run this in parallel and sed -i loses edits
+    local TRIES=0
     until mkdir "$WORK_DIR/configs/.lock" 2> /dev/null; do
+        if [ "$((++TRIES))" -gt "600" ]; then
+            LOGE "$WORK_DIR/configs/.lock is held by a dead job"
+            exit 1
+        fi
         sleep 0.1
     done
 
