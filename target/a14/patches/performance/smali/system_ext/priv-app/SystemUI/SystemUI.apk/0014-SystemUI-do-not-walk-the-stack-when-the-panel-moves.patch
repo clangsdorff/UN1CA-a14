@@ -1,0 +1,65 @@
+From e0f1c60e30d7cb0334ad79c0d1002b572b26b1b4 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 01:17:43 +0300
+Subject: [PATCH] SystemUI: do not walk the stack when the panel moves
+
+The status bar icons, the lock scrim and the split panel still collect
+their callers for a log line in the frames that open and close the
+panel. Log without them.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../com/android/systemui/shade/SecPanelSplitHelper.smali      | 4 +---
+ .../systemui/statusbar/phone/SecLsScrimControlHelper.smali    | 4 +---
+ .../statusbar/phone/fragment/CollapsedStatusBarFragment.smali | 4 +---
+ 3 files changed, 3 insertions(+), 9 deletions(-)
+
+diff --git a/smali_classes3/com/android/systemui/shade/SecPanelSplitHelper.smali b/smali_classes3/com/android/systemui/shade/SecPanelSplitHelper.smali
+index e9dd5f3..2784883 100644
+--- a/smali_classes3/com/android/systemui/shade/SecPanelSplitHelper.smali
++++ b/smali_classes3/com/android/systemui/shade/SecPanelSplitHelper.smali
+@@ -3404,9 +3404,7 @@
+ 
+     const-string v2, " - "
+ 
+-    invoke-static {v1, v2}, Landroid/os/Debug;->getCallers(ILjava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v1
++    const-string v1, ""
+ 
+     const-string/jumbo v2, "slide ( "
+ 
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/SecLsScrimControlHelper.smali b/smali_classes3/com/android/systemui/statusbar/phone/SecLsScrimControlHelper.smali
+index c07e392..4bc25d4 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/SecLsScrimControlHelper.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/SecLsScrimControlHelper.smali
+@@ -625,9 +625,7 @@
+ 
+     invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    invoke-static {v2}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object p1
++    const-string p1, ""
+ 
+     invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+diff --git a/smali_classes3/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.smali b/smali_classes3/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.smali
+index 52dfe53..ca03f5a 100644
+--- a/smali_classes3/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragment.smali
+@@ -2911,9 +2911,7 @@
+ 
+     const/4 v2, 0x6
+ 
+-    invoke-static {v2}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object v2
++    const-string v2, ""
+ 
+     iput-object v2, v0, Lcom/android/systemui/statusbar/phone/fragment/CollapsedStatusBarFragmentExt;->updateStatusBarVisibilitiesCallers:Ljava/lang/String;
+ 
+-- 
+2.56.0
+
