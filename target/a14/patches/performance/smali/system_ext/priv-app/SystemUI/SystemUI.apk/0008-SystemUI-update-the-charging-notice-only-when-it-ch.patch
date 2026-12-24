@@ -1,0 +1,42 @@
+From 323b301a09b74d2b015b746b733f01e9982226d1 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 17:29:20 +0300
+Subject: [PATCH] SystemUI: update the charging notice only when it changes
+
+The remaining charging time is compared in seconds, but the notice only
+shows minutes. While charging, the notification is posted and inflated
+again every 6 to 10 seconds, mostly with the same text.
+
+Compare it in steps of 30 seconds, which is where the text changes.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../systemui/power/SecPowerNotificationWarnings.smali  | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/power/SecPowerNotificationWarnings.smali b/smali_classes2/com/android/systemui/power/SecPowerNotificationWarnings.smali
+index 61449d8..2af7817 100644
+--- a/smali_classes2/com/android/systemui/power/SecPowerNotificationWarnings.smali
++++ b/smali_classes2/com/android/systemui/power/SecPowerNotificationWarnings.smali
+@@ -1405,9 +1405,15 @@
+ 
+     iget-wide v8, p0, Lcom/android/systemui/power/SecPowerNotificationWarnings;->mChargingTime:J
+ 
+-    cmp-long v8, v2, v8
++    long-to-int v8, v8
+ 
+-    if-nez v8, :cond_4
++    div-int/lit8 v8, v8, 0x1e
++
++    long-to-int v9, v2
++
++    div-int/lit8 v9, v9, 0x1e
++
++    if-ne v8, v9, :cond_4
+ 
+     iget-boolean v8, p0, Lcom/android/systemui/power/SecPowerNotificationWarnings;->mIsMaximumProtectionEnabled:Z
+ 
+-- 
+2.56.0
+
