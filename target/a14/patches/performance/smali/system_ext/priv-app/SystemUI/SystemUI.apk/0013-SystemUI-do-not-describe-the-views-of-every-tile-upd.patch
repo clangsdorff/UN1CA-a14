@@ -1,0 +1,116 @@
+From c57d6f3fb400ef1bc16b32798f17943548b44ceb Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 01:17:43 +0300
+Subject: [PATCH] SystemUI: do not describe the views of every tile update
+
+Opening the panel updates its tiles 33 times, and every update resolves
+resource names and prints the views for one debug log line. The updates
+take 29 to 40 ms of the main thread, partly during the opening
+animation.
+
+Drop the line.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../qs/tileimpl/SecQSCommonTileView.smali     | 84 -------------------
+ 1 file changed, 84 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/qs/tileimpl/SecQSCommonTileView.smali b/smali_classes2/com/android/systemui/qs/tileimpl/SecQSCommonTileView.smali
+index 889e52a..3cffe9b 100644
+--- a/smali_classes2/com/android/systemui/qs/tileimpl/SecQSCommonTileView.smali
++++ b/smali_classes2/com/android/systemui/qs/tileimpl/SecQSCommonTileView.smali
+@@ -1026,90 +1026,6 @@
+ 
+     invoke-virtual {v1, p2}, Landroid/view/View;->setContentDescription(Ljava/lang/CharSequence;)V
+ 
+-    iget-object p2, p0, Lcom/android/systemui/qs/tileimpl/SecQSCommonTileView;->label:Landroid/widget/TextView;
+-
+-    if-eqz p2, :cond_22
+-
+-    iget-object v1, p0, Lcom/android/systemui/qs/tileimpl/SecQSCommonTileView;->labelContainer:Landroid/widget/LinearLayout;
+-
+-    if-eqz v1, :cond_20
+-
+-    sget-object v2, Lcom/android/systemui/util/ViewUtil;->INSTANCE:Lcom/android/systemui/util/ViewUtil;
+-
+-    invoke-virtual {v2, v1}, Lcom/android/systemui/util/ViewUtil;->toIdSting(Landroid/view/View;)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    :cond_20
+-    sget-object v1, Lcom/android/systemui/util/ViewUtil;->INSTANCE:Lcom/android/systemui/util/ViewUtil;
+-
+-    invoke-virtual {v1, p2}, Lcom/android/systemui/util/ViewUtil;->toIdSting(Landroid/view/View;)Ljava/lang/String;
+-
+-    move-result-object p2
+-
+-    const-string v1, ", labelContainer = "
+-
+-    const-string v3, ", label = "
+-
+-    invoke-static {v1, v2, v3, p2}, Landroidx/vectordrawable/graphics/drawable/AnimatorInflaterCompat$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object p2
+-
+-    if-nez p2, :cond_21
+-
+-    goto :goto_11
+-
+-    :cond_21
+-    move-object v5, p2
+-
+-    :cond_22
+-    :goto_11
+-    iget-object p1, p1, Lcom/android/systemui/plugins/qs/QSTile$State;->spec:Ljava/lang/String;
+-
+-    iget-object p2, p0, Lcom/android/systemui/qs/tileimpl/SecQSCommonTileView;->parentView:Landroid/view/View;
+-
+-    sget-object v1, Lcom/android/systemui/util/ViewUtil;->INSTANCE:Lcom/android/systemui/util/ViewUtil;
+-
+-    iget-object v2, p0, Lcom/android/systemui/qs/tileimpl/SecQSCommonTileView;->iconFrame:Landroid/widget/FrameLayout;
+-
+-    invoke-virtual {v1, v2}, Lcom/android/systemui/util/ViewUtil;->toIdSting(Landroid/view/View;)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v1, v0}, Lcom/android/systemui/util/ViewUtil;->toIdSting(Landroid/view/View;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v1, p0}, Lcom/android/systemui/util/ViewUtil;->toShortIdSting(Ljava/lang/Object;)Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string v3, "handleStateChanged state.spec = "
+-
+-    invoke-direct {v1, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string p1, ", parent = "
+-
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string p1, ", iconFrame = "
+-
+-    const-string p2, ", icon = "
+-
+-    invoke-static {v1, p1, v2, p2, v0}, LMoveResult$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+-
+-    const-string p1, ", common = "
+-
+-    invoke-static {v1, p1, p0, v6}, Landroidx/exifinterface/media/ExifInterface$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+-
+     return-void
+ .end method
+ 
+-- 
+2.56.0
+
