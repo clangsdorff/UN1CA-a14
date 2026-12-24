@@ -443,6 +443,16 @@ DELETE_FROM_WORK_DIR()
     LOG "- Deleting ${FILE_PATH//$WORK_DIR/}"
     rm -rf "$FILE_PATH"
 
+    # _debloat and the APK builds run this in parallel and sed -i loses edits
+    local TRIES=0
+    until mkdir "$WORK_DIR/configs/.lock" 2> /dev/null; do
+        if [ "$((++TRIES))" -gt "600" ]; then
+            LOGE "$WORK_DIR/configs/.lock is held by a dead job"
+            exit 1
+        fi
+        sleep 0.1
+    done
+
     local PATTERN="${FILE//\//\\/}"
     [ "$PARTITION" != "system" ] && PATTERN="$PARTITION\/$PATTERN"
     sed -i "/^$PATTERN /d" "$WORK_DIR/configs/fs_config-$PARTITION"
@@ -464,6 +474,8 @@ DELETE_FROM_WORK_DIR()
             sed -i "/$(basename "$FILE")/d" "$f"
         done < <(grep -l "$(basename "$FILE")" "$WORK_DIR/system/system/etc/public.libraries"*.txt)
     fi
+
+    rmdir "$WORK_DIR/configs/.lock"
 
     return 0
 }
