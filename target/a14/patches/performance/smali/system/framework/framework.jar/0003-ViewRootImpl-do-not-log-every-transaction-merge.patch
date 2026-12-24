@@ -1,0 +1,189 @@
+From 0ff8d305ebf87c10024b5008745d762df18a8a5d Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 17:26:33 +0300
+Subject: [PATCH] ViewRootImpl: do not log every transaction merge
+
+mergeWithNextTransaction() and SurfaceView.applyOrMergeTransaction()
+walk the stack and write a log line on every call. The launcher and
+SyncRtSurfaceTransactionApplier call the first one on the RenderThread
+for each frame of an animation, up to 60 times a second.
+
+Drop the logs, the merge itself is unchanged.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ smali_classes4/android/view/SurfaceView.smali | 52 +-----------
+ .../android/view/ViewRootImpl.smali           | 81 +------------------
+ 2 files changed, 2 insertions(+), 131 deletions(-)
+
+diff --git a/smali_classes4/android/view/SurfaceView.smali b/smali_classes4/android/view/SurfaceView.smali
+index 72c2c7d..77be5ee 100644
+--- a/smali_classes4/android/view/SurfaceView.smali
++++ b/smali_classes4/android/view/SurfaceView.smali
+@@ -661,7 +661,7 @@
+ .end method
+ 
+ .method private blacklist applyOrMergeTransaction(Landroid/view/SurfaceControl$Transaction;J)V
+-    .locals 3
++    .locals 1
+ 
+     invoke-virtual {p0}, Landroid/view/SurfaceView;->getViewRootImpl()Landroid/view/ViewRootImpl;
+ 
+@@ -669,61 +669,11 @@
+ 
+     if-eqz v0, :cond_0
+ 
+-    iget-object p0, p0, Landroid/view/SurfaceView;->mTag:Ljava/lang/String;
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string v2, "aOrMT: "
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0}, Landroid/view/ViewRootImpl;->getTag()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v2, " t = "
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    const-string v2, " fN = "
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, p2, p3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+-
+-    const-string v2, " "
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const/4 v2, 0x3
+-
+-    invoke-static {v2}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {p0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-virtual {v0, p1, p2, p3}, Landroid/view/ViewRootImpl;->mergeWithNextTransaction(Landroid/view/SurfaceControl$Transaction;J)V
+ 
+     return-void
+ 
+     :cond_0
+-    iget-object p0, p0, Landroid/view/SurfaceView;->mTag:Ljava/lang/String;
+-
+-    const-string p2, "aOrMT: t.apply"
+-
+-    invoke-static {p0, p2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-virtual {p1}, Landroid/view/SurfaceControl$Transaction;->apply()V
+ 
+     return-void
+diff --git a/smali_classes4/android/view/ViewRootImpl.smali b/smali_classes4/android/view/ViewRootImpl.smali
+index 7802849..30ea93f 100644
+--- a/smali_classes4/android/view/ViewRootImpl.smali
++++ b/smali_classes4/android/view/ViewRootImpl.smali
+@@ -32638,86 +32638,7 @@
+ .end method
+ 
+ .method public blacklist mergeWithNextTransaction(Landroid/view/SurfaceControl$Transaction;J)V
+-    .locals 5
+-
+-    iget-object v0, p0, Landroid/view/ViewRootImpl;->mTag:Ljava/lang/String;
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string/jumbo v2, "mWNT: t=0x"
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    const-string/jumbo v2, "null"
+-
+-    if-eqz p1, :cond_0
+-
+-    iget-wide v3, p1, Landroid/view/SurfaceControl$Transaction;->mNativeObject:J
+-
+-    invoke-static {v3, v4}, Ljava/lang/Long;->toHexString(J)Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    move-object v3, v2
+-
+-    :goto_0
+-    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v3, " mBlastBufferQueue=0x"
+-
+-    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    iget-object v3, p0, Landroid/view/ViewRootImpl;->mBlastBufferQueue:Landroid/graphics/BLASTBufferQueue;
+-
+-    if-eqz v3, :cond_1
+-
+-    iget-wide v2, v3, Landroid/graphics/BLASTBufferQueue;->mNativeObject:J
+-
+-    invoke-static {v2, v3}, Ljava/lang/Long;->toHexString(J)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    :cond_1
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v2, " fn= "
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1, p2, p3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+-
+-    const-string v2, " HdrRenderState mRenderHdrSdrRatio="
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    iget-object v2, p0, Landroid/view/ViewRootImpl;->mHdrRenderState:Landroid/view/HdrRenderState;
+-
+-    invoke-virtual {v2}, Landroid/view/HdrRenderState;->getRenderHdrSdrRatio()F
+-
+-    move-result v2
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(F)Ljava/lang/StringBuilder;
+-
+-    const-string v2, " caller= "
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const/4 v2, 0x3
+-
+-    invoke-static {v2}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    .locals 1
+ 
+     iget-object v0, p0, Landroid/view/ViewRootImpl;->mBlastBufferQueue:Landroid/graphics/BLASTBufferQueue;
+ 
+-- 
+2.56.0
+
