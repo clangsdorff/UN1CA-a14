@@ -1,0 +1,51 @@
+From 8f74f81a915bb356e8003e0c1e6800da63c435d6 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 01:42:31 +0300
+Subject: [PATCH] SystemUI: do not compile a regex on every tile update
+
+Each update compiles two patterns to replace a line feed and a dash in
+the content description. Use String.replace() instead.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../qs/tileimpl/SecQSCommonTileView.smali      | 18 ++++--------------
+ 1 file changed, 4 insertions(+), 14 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/qs/tileimpl/SecQSCommonTileView.smali b/smali_classes2/com/android/systemui/qs/tileimpl/SecQSCommonTileView.smali
+index 3cffe9b..7f2b9bb 100644
+--- a/smali_classes2/com/android/systemui/qs/tileimpl/SecQSCommonTileView.smali
++++ b/smali_classes2/com/android/systemui/qs/tileimpl/SecQSCommonTileView.smali
+@@ -966,25 +966,15 @@
+     :goto_f
+     if-eqz p2, :cond_1d
+ 
+-    new-instance v1, Lkotlin/text/Regex;
++    const-string v1, "\n"
+ 
+-    const-string v3, "\n"
+-
+-    invoke-direct {v1, v3}, Lkotlin/text/Regex;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, p2, v8}, Lkotlin/text/Regex;->replace(Ljava/lang/CharSequence;Ljava/lang/String;)Ljava/lang/String;
++    invoke-virtual {p2, v1, v8}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+ 
+     move-result-object p2
+ 
+-    if-eqz p2, :cond_1d
+-
+-    new-instance v1, Lkotlin/text/Regex;
+-
+-    const-string v3, "-"
+-
+-    invoke-direct {v1, v3}, Lkotlin/text/Regex;-><init>(Ljava/lang/String;)V
++    const-string v1, "-"
+ 
+-    invoke-virtual {v1, p2, v5}, Lkotlin/text/Regex;->replace(Ljava/lang/CharSequence;Ljava/lang/String;)Ljava/lang/String;
++    invoke-virtual {p2, v1, v5}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+ 
+     move-result-object p2
+ 
+-- 
+2.56.0
+
