@@ -1,0 +1,53 @@
+From 0ec7ea3edc227e17a1ef0aa710a90aa4eb45a702 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 17:42:15 +0300
+Subject: [PATCH] SystemUI: do not walk the stack for the panel log
+
+Every panel state change logs its ten callers from the main thread, 17
+to 25 times for one opening and closing. Keep the log line and drop the
+callers.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../com/android/systemui/log/QuickPanelLogger.smali         | 6 ------
+ .../systemui/shade/QuickSettingsControllerImpl.smali        | 6 ------
+ 2 files changed, 12 deletions(-)
+
+diff --git a/smali_classes2/com/android/systemui/log/QuickPanelLogger.smali b/smali_classes2/com/android/systemui/log/QuickPanelLogger.smali
+index 0de5467..944722a 100644
+--- a/smali_classes2/com/android/systemui/log/QuickPanelLogger.smali
++++ b/smali_classes2/com/android/systemui/log/QuickPanelLogger.smali
+@@ -93,12 +93,6 @@
+ 
+     const-string p1, " - "
+ 
+-    invoke-static {p0, p1}, Landroid/os/Debug;->getCallers(ILjava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+ 
+     move-result-object p0
+diff --git a/smali_classes3/com/android/systemui/shade/QuickSettingsControllerImpl.smali b/smali_classes3/com/android/systemui/shade/QuickSettingsControllerImpl.smali
+index f5444e4..d66a9ca 100644
+--- a/smali_classes3/com/android/systemui/shade/QuickSettingsControllerImpl.smali
++++ b/smali_classes3/com/android/systemui/shade/QuickSettingsControllerImpl.smali
+@@ -2784,12 +2784,6 @@
+ 
+     const-string v3, " - "
+ 
+-    invoke-static {v1, v3}, Landroid/os/Debug;->getCallers(ILjava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+     invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+ 
+     move-result-object v1
+-- 
+2.56.0
+
