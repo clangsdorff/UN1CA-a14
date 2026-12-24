@@ -1,0 +1,249 @@
+From 85d0cae2146accd996a3a2791e218333edc0c15e Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 17:42:15 +0300
+Subject: [PATCH] SystemUI: pause the region sampling in transitions
+
+SurfaceFlinger samples the screen behind the gesture handle every 100
+ms to pick its color. During the recents animation this takes 231 ms of
+RenderEngine time next to 293 ms for the composition itself.
+
+Stop sampling while a shell transition plays, for 1.5 s at most, and
+take a sample as soon as it ends.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../RegionSamplingHelper$TransitionGate.smali | 74 +++++++++++++++++
+ .../shared/handles/RegionSamplingHelper.smali | 80 +++++++++++++++++++
+ .../wm/shell/transition/Transitions.smali     |  8 ++
+ 3 files changed, 162 insertions(+)
+ create mode 100644 smali_classes3/com/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate.smali
+
+diff --git a/smali_classes3/com/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate.smali b/smali_classes3/com/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate.smali
+new file mode 100644
+index 0000000..6b0b398
+--- /dev/null
++++ b/smali_classes3/com/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate.smali
+@@ -0,0 +1,74 @@
++.class public final Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;
++.super Ljava/lang/Object;
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# instance fields
++.field public final mHelper:Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;
++
++.field public final mPause:Z
++
++
++# direct methods
++.method public constructor <init>(Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;Z)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;->mHelper:Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;
++
++    iput-boolean p2, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;->mPause:Z
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .locals 6
++
++    iget-object v0, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;->mHelper:Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;
++
++    iget-boolean v1, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;->mPause:Z
++
++    iget-object v2, v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mHandler:Landroid/os/Handler;
++
++    iget-object v3, v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mResumeGate:Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;
++
++    invoke-virtual {v2, v3}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
++
++    if-eqz v1, :cond_0
++
++    iput-boolean v1, v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mTransitionPaused:Z
++
++    invoke-virtual {v0}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->updateSamplingListener()V
++
++    # upper bound so a long or stuck transition never freezes the handle colour
++    const-wide/16 v4, 0x5dc
++
++    invoke-virtual {v2, v3, v4, v5}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    return-void
++
++    :cond_0
++    iget-boolean v1, v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mTransitionPaused:Z
++
++    if-eqz v1, :cond_1
++
++    const/4 v1, 0x0
++
++    iput-boolean v1, v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mTransitionPaused:Z
++
++    invoke-virtual {v0}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->updateSamplingListener()V
++
++    iget-object v1, v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mSampledView:Landroid/view/View;
++
++    const-wide/16 v4, 0x20
++
++    invoke-virtual {v1, v4, v5}, Landroid/view/View;->postInvalidateDelayed(J)V
++
++    :cond_1
++    return-void
++.end method
+diff --git a/smali_classes3/com/android/wm/shell/shared/handles/RegionSamplingHelper.smali b/smali_classes3/com/android/wm/shell/shared/handles/RegionSamplingHelper.smali
+index c69f266..ad7a5f4 100644
+--- a/smali_classes3/com/android/wm/shell/shared/handles/RegionSamplingHelper.smali
++++ b/smali_classes3/com/android/wm/shell/shared/handles/RegionSamplingHelper.smali
+@@ -16,6 +16,12 @@
+ 
+ .field public mCurrentMedianLuma:F
+ 
++.field public mResumeGate:Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;
++
++.field public mTransitionPaused:Z
++
++.field public static final sHelpers:Ljava/util/concurrent/CopyOnWriteArrayList;
++
+ .field public mFirstSamplingAfterStart:Z
+ 
+ .field public final mHandler:Landroid/os/Handler;
+@@ -52,6 +58,54 @@
+ 
+ 
+ # direct methods
++.method static constructor <clinit>()V
++    .locals 1
++
++    new-instance v0, Ljava/util/concurrent/CopyOnWriteArrayList;
++
++    invoke-direct {v0}, Ljava/util/concurrent/CopyOnWriteArrayList;-><init>()V
++
++    sput-object v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->sHelpers:Ljava/util/concurrent/CopyOnWriteArrayList;
++
++    return-void
++.end method
++
++.method public static setTransitionRunning(Z)V
++    .locals 4
++
++    sget-object v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->sHelpers:Ljava/util/concurrent/CopyOnWriteArrayList;
++
++    invoke-virtual {v0}, Ljava/util/concurrent/CopyOnWriteArrayList;->iterator()Ljava/util/Iterator;
++
++    move-result-object v0
++
++    :goto_0
++    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_0
++
++    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;
++
++    iget-object v2, v1, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mHandler:Landroid/os/Handler;
++
++    new-instance v3, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;
++
++    invoke-direct {v3, v1, p0}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;-><init>(Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;Z)V
++
++    invoke-virtual {v2, v3}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
++
++    goto :goto_0
++
++    :cond_0
++    return-void
++.end method
++
+ .method public constructor <init>(Landroid/view/View;Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$SamplingCallback;Ljava/util/concurrent/Executor;)V
+     .locals 1
+ 
+@@ -155,6 +209,18 @@
+ 
+     iput-object p2, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mCallback:Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$SamplingCallback;
+ 
++    new-instance v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;
++
++    const/4 p1, 0x0
++
++    invoke-direct {v0, p0, p1}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;-><init>(Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;Z)V
++
++    iput-object v0, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mResumeGate:Lcom/android/wm/shell/shared/handles/RegionSamplingHelper$TransitionGate;
++
++    sget-object v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->sHelpers:Ljava/util/concurrent/CopyOnWriteArrayList;
++
++    invoke-virtual {v0, p0}, Ljava/util/concurrent/CopyOnWriteArrayList;->add(Ljava/lang/Object;)Z
++
+     return-void
+ .end method
+ 
+@@ -243,6 +309,10 @@
+ .method public final stopAndDestroy()V
+     .locals 3
+ 
++    sget-object v0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->sHelpers:Ljava/util/concurrent/CopyOnWriteArrayList;
++
++    invoke-virtual {v0, p0}, Ljava/util/concurrent/CopyOnWriteArrayList;->remove(Ljava/lang/Object;)Z
++
+     invoke-virtual {p0}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->stop()V
+ 
+     iget-object v0, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mBackgroundExecutor:Ljava/util/concurrent/Executor;
+@@ -320,6 +390,16 @@
+ .method public final updateSamplingListener()V
+     .locals 5
+ 
++    iget-boolean v0, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mTransitionPaused:Z
++
++    if-eqz v0, :cond_9
++
++    invoke-virtual {p0}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->unregisterSamplingListener()V
++
++    return-void
++
++    :cond_9
++
+     iget-boolean v0, p0, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->mSamplingEnabled:Z
+ 
+     if-eqz v0, :cond_8
+diff --git a/smali_classes3/com/android/wm/shell/transition/Transitions.smali b/smali_classes3/com/android/wm/shell/transition/Transitions.smali
+index 8ce34b0..796f2b2 100644
+--- a/smali_classes3/com/android/wm/shell/transition/Transitions.smali
++++ b/smali_classes3/com/android/wm/shell/transition/Transitions.smali
+@@ -4485,6 +4485,10 @@
+ .method public final playTransition(Lcom/android/wm/shell/transition/Transitions$ActiveTransition;)V
+     .locals 21
+ 
++    const/4 v0, 0x1
++
++    invoke-static {v0}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->setTransitionRunning(Z)V
++
+     move-object/from16 v0, p0
+ 
+     move-object/from16 v8, p1
+@@ -5472,6 +5476,10 @@
+     invoke-static {p1, v4, v5, v3, v1}, Lcom/android/internal/protolog/ProtoLogImpl_1124718853;->v(Lcom/android/internal/protolog/common/IProtoLogGroup;JI[Ljava/lang/Object;)V
+ 
+     :cond_4
++    const/4 p1, 0x0
++
++    invoke-static {p1}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->setTransitionRunning(Z)V
++
+     iget-object p1, p0, Lcom/android/wm/shell/transition/Transitions;->mKnownTransitions:Landroid/util/ArrayMap;
+ 
+     invoke-virtual {p1}, Landroid/util/ArrayMap;->clear()V
+-- 
+2.56.0
+
