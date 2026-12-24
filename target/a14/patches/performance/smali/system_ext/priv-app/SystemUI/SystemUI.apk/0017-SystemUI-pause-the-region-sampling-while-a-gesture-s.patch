@@ -1,0 +1,49 @@
+From 61af12a7886b70f8ee0abca87a8f062b7c3f97b5 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 01:44:58 +0300
+Subject: [PATCH] SystemUI: pause the region sampling while a gesture starts
+
+A swipe up on the home screen is no shell transition, so the handle
+colour is still sampled about 13 times during it, 3 ms each on the
+SurfaceFlinger main thread.
+
+Pause when the finger lands on the navigation bar. Lifting it, the end
+of a transition or the existing 1.5 s limit resumes the sampling.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../views/NavigationBarFrame.smali              | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/smali_classes2/com/android/systemui/navigationbar/views/NavigationBarFrame.smali b/smali_classes2/com/android/systemui/navigationbar/views/NavigationBarFrame.smali
+index a4e085d..4f2c481 100644
+--- a/smali_classes2/com/android/systemui/navigationbar/views/NavigationBarFrame.smali
++++ b/smali_classes2/com/android/systemui/navigationbar/views/NavigationBarFrame.smali
+@@ -53,6 +53,23 @@
+ 
+     move-result v0
+ 
++    # sample nothing while the finger is down, a pilfered gesture ends in the 1.5 s cap
++    if-nez v0, :cond_2
++
++    const/4 v1, 0x1
++
++    invoke-static {v1}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->setTransitionRunning(Z)V
++
++    :cond_2
++    const/4 v1, 0x1
++
++    if-ne v0, v1, :cond_3
++
++    const/4 v1, 0x0
++
++    invoke-static {v1}, Lcom/android/wm/shell/shared/handles/RegionSamplingHelper;->setTransitionRunning(Z)V
++
++    :cond_3
+     const/4 v1, 0x4
+ 
+     if-ne v0, v1, :cond_0
+-- 
+2.56.0
+
