@@ -1,0 +1,79 @@
+From 4bfedc561f525b106bfb863c1bab6ea4eea8eb5d Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 17:42:14 +0300
+Subject: [PATCH] ViewRootImpl: keep the shade layers while it is hidden
+
+Hiding the notification shade destroys every hardware layer in it. The
+first frame of the next opening draws them all again: 106 render passes
+instead of one, 62 to 96 ms on the RenderThread.
+
+Release only the surface of this window and keep the layers. The
+buffers are still freed.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../android/view/ThreadedRenderer.smali       | 16 ++++++++++++++++
+ .../android/view/ViewRootImpl.smali           | 19 +++++++++++++++++++
+ 2 files changed, 35 insertions(+)
+
+diff --git a/smali_classes4/android/view/ThreadedRenderer.smali b/smali_classes4/android/view/ThreadedRenderer.smali
+index b3f5c6e..0922ebe 100644
+--- a/smali_classes4/android/view/ThreadedRenderer.smali
++++ b/smali_classes4/android/view/ThreadedRenderer.smali
+@@ -1183,6 +1183,22 @@
+     return-void
+ .end method
+ 
++.method blacklist releaseSurface()V
++    .locals 1
++
++    const/4 v0, 0x0
++
++    iput-boolean v0, p0, Landroid/view/ThreadedRenderer;->mInitialized:Z
++
++    const/4 v0, 0x0
++
++    invoke-direct {p0, v0}, Landroid/view/ThreadedRenderer;->updateEnabledState(Landroid/view/Surface;)V
++
++    invoke-virtual {p0, v0}, Landroid/view/ThreadedRenderer;->setSurface(Landroid/view/Surface;)V
++
++    return-void
++.end method
++
+ .method greylist-max-o updateSurface(Landroid/view/Surface;)V
+     .locals 0
+     .annotation system Ldalvik/annotation/Throws;
+diff --git a/smali_classes4/android/view/ViewRootImpl.smali b/smali_classes4/android/view/ViewRootImpl.smali
+index 30ea93f..a2af168 100644
+--- a/smali_classes4/android/view/ViewRootImpl.smali
++++ b/smali_classes4/android/view/ViewRootImpl.smali
+@@ -15998,6 +15998,25 @@
+     :cond_13
+     invoke-direct {v1}, Landroid/view/ViewRootImpl;->endDragResizing()V
+ 
++    iget-object v0, v1, Landroid/view/ViewRootImpl;->mWindowAttributes:Landroid/view/WindowManager$LayoutParams;
++
++    iget v0, v0, Landroid/view/WindowManager$LayoutParams;->type:I
++
++    add-int/lit16 v0, v0, -0x7f8
++
++    if-nez v0, :cond_destroy
++
++    iget-object v0, v1, Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo;
++
++    iget-object v0, v0, Landroid/view/View$AttachInfo;->mThreadedRenderer:Landroid/view/ThreadedRenderer;
++
++    if-eqz v0, :cond_14
++
++    invoke-virtual {v0}, Landroid/view/ThreadedRenderer;->releaseSurface()V
++
++    goto :cond_14
++
++    :cond_destroy
+     invoke-virtual {v1}, Landroid/view/ViewRootImpl;->destroyHardwareResources()V
+ 
+     :cond_14
+-- 
+2.56.0
+
