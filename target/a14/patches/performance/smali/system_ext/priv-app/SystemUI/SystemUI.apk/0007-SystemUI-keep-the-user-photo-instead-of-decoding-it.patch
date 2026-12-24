@@ -1,0 +1,312 @@
+From 103f24486167cd66258c2855094b8f8fe37de530 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:59:34 +0300
+Subject: [PATCH] SystemUI: keep the user photo instead of decoding it
+
+The user switcher reloads the user photo each time the panel opens,
+once for the users and once for the records. Both decode it at full
+size, 1800x1800 here, only to scale it down to an avatar.
+
+Keep a 640px copy, the largest avatar is 190dp, and decode again only
+when the file changes.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...erInteractor$getUserImage$userIcon$1.smali |   2 +-
+ .../interactor/UserSwitcherInteractor.smali   |   2 +-
+ .../io/mesalabs/unica/UserIcon.smali          | 256 ++++++++++++++++++
+ 3 files changed, 258 insertions(+), 2 deletions(-)
+ create mode 100644 smali_classes4/io/mesalabs/unica/UserIcon.smali
+
+diff --git a/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1.smali b/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1.smali
+index 16d67f8..9739a51 100644
+--- a/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1.smali
++++ b/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1.smali
+@@ -102,7 +102,7 @@
+ 
+     iget v0, p0, Lcom/android/systemui/user/domain/interactor/UserSwitcherInteractor$getUserImage$userIcon$1;->$userId:I
+ 
+-    invoke-virtual {p1, v0}, Landroid/os/UserManager;->getUserIcon(I)Landroid/graphics/Bitmap;
++    invoke-static {p1, v0}, Lio/mesalabs/unica/UserIcon;->get(Landroid/os/UserManager;I)Landroid/graphics/Bitmap;
+ 
+     move-result-object p1
+ 
+diff --git a/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor.smali b/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor.smali
+index a1e184d..d4b2669 100644
+--- a/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor.smali
++++ b/smali_classes3/com/android/systemui/user/domain/interactor/UserSwitcherInteractor.smali
+@@ -757,7 +757,7 @@
+     :cond_6
+     iget v0, v11, Landroid/content/pm/UserInfo;->id:I
+ 
+-    invoke-virtual {v1, v0}, Landroid/os/UserManager;->getUserIcon(I)Landroid/graphics/Bitmap;
++    invoke-static {v1, v0}, Lio/mesalabs/unica/UserIcon;->get(Landroid/os/UserManager;I)Landroid/graphics/Bitmap;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes4/io/mesalabs/unica/UserIcon.smali b/smali_classes4/io/mesalabs/unica/UserIcon.smali
+new file mode 100644
+index 0000000..feb0955
+--- /dev/null
++++ b/smali_classes4/io/mesalabs/unica/UserIcon.smali
+@@ -0,0 +1,256 @@
++.class public final Lio/mesalabs/unica/UserIcon;
++.super Ljava/lang/Object;
++
++
++# static fields
++.field private static final sIcons:Landroid/util/SparseArray;
++
++
++# instance fields
++.field private bitmap:Landroid/graphics/Bitmap;
++
++.field private inode:J
++
++.field private mtime:J
++
++.field private size:J
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .locals 1
++
++    new-instance v0, Landroid/util/SparseArray;
++
++    invoke-direct {v0}, Landroid/util/SparseArray;-><init>()V
++
++    sput-object v0, Lio/mesalabs/unica/UserIcon;->sIcons:Landroid/util/SparseArray;
++
++    return-void
++.end method
++
++.method private constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method private static decode(Ljava/io/FileDescriptor;)Landroid/graphics/Bitmap;
++    .locals 5
++
++    new-instance v0, Landroid/graphics/BitmapFactory$Options;
++
++    invoke-direct {v0}, Landroid/graphics/BitmapFactory$Options;-><init>()V
++
++    const/4 v1, 0x1
++
++    iput-boolean v1, v0, Landroid/graphics/BitmapFactory$Options;->inJustDecodeBounds:Z
++
++    const/4 v2, 0x0
++
++    invoke-static {p0, v2, v0}, Landroid/graphics/BitmapFactory;->decodeFileDescriptor(Ljava/io/FileDescriptor;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;
++
++    iget v3, v0, Landroid/graphics/BitmapFactory$Options;->outWidth:I
++
++    iget v4, v0, Landroid/graphics/BitmapFactory$Options;->outHeight:I
++
++    invoke-static {v3, v4}, Ljava/lang/Math;->min(II)I
++
++    move-result v3
++
++    const/16 v4, 0x280
++
++    # the largest avatar is 190dp
++    :goto_0
++    div-int/lit8 v3, v3, 0x2
++
++    if-lt v3, v4, :cond_0
++
++    mul-int/lit8 v1, v1, 0x2
++
++    goto :goto_0
++
++    :cond_0
++    iput v1, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
++
++    const/4 v1, 0x0
++
++    iput-boolean v1, v0, Landroid/graphics/BitmapFactory$Options;->inJustDecodeBounds:Z
++
++    invoke-static {p0, v2, v0}, Landroid/graphics/BitmapFactory;->decodeFileDescriptor(Ljava/io/FileDescriptor;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_1
++
++    invoke-static {v0, v4, v4}, Landroid/graphics/drawable/Icon;->scaleDownIfNecessary(Landroid/graphics/Bitmap;II)Landroid/graphics/Bitmap;
++
++    move-result-object v0
++
++    :cond_1
++    return-object v0
++.end method
++
++.method private static load(Landroid/os/ParcelFileDescriptor;I)Landroid/graphics/Bitmap;
++    .locals 9
++
++    invoke-virtual {p0}, Landroid/os/ParcelFileDescriptor;->getFileDescriptor()Ljava/io/FileDescriptor;
++
++    move-result-object v2
++
++    invoke-static {v2}, Landroid/system/Os;->fstat(Ljava/io/FileDescriptor;)Landroid/system/StructStat;
++
++    move-result-object v3
++
++    sget-object v0, Lio/mesalabs/unica/UserIcon;->sIcons:Landroid/util/SparseArray;
++
++    invoke-virtual {v0, p1}, Landroid/util/SparseArray;->get(I)Ljava/lang/Object;
++
++    move-result-object v4
++
++    check-cast v4, Lio/mesalabs/unica/UserIcon;
++
++    if-eqz v4, :cond_0
++
++    iget-wide v5, v4, Lio/mesalabs/unica/UserIcon;->inode:J
++
++    iget-wide v7, v3, Landroid/system/StructStat;->st_ino:J
++
++    cmp-long v5, v5, v7
++
++    if-nez v5, :cond_0
++
++    iget-wide v5, v4, Lio/mesalabs/unica/UserIcon;->mtime:J
++
++    iget-wide v7, v3, Landroid/system/StructStat;->st_mtime:J
++
++    cmp-long v5, v5, v7
++
++    if-nez v5, :cond_0
++
++    iget-wide v5, v4, Lio/mesalabs/unica/UserIcon;->size:J
++
++    iget-wide v7, v3, Landroid/system/StructStat;->st_size:J
++
++    cmp-long v5, v5, v7
++
++    if-nez v5, :cond_0
++
++    iget-object v0, v4, Lio/mesalabs/unica/UserIcon;->bitmap:Landroid/graphics/Bitmap;
++
++    return-object v0
++
++    :cond_0
++    invoke-static {v2}, Lio/mesalabs/unica/UserIcon;->decode(Ljava/io/FileDescriptor;)Landroid/graphics/Bitmap;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_1
++
++    new-instance v4, Lio/mesalabs/unica/UserIcon;
++
++    invoke-direct {v4}, Lio/mesalabs/unica/UserIcon;-><init>()V
++
++    iput-object v1, v4, Lio/mesalabs/unica/UserIcon;->bitmap:Landroid/graphics/Bitmap;
++
++    iget-wide v5, v3, Landroid/system/StructStat;->st_ino:J
++
++    iput-wide v5, v4, Lio/mesalabs/unica/UserIcon;->inode:J
++
++    iget-wide v5, v3, Landroid/system/StructStat;->st_mtime:J
++
++    iput-wide v5, v4, Lio/mesalabs/unica/UserIcon;->mtime:J
++
++    iget-wide v5, v3, Landroid/system/StructStat;->st_size:J
++
++    iput-wide v5, v4, Lio/mesalabs/unica/UserIcon;->size:J
++
++    invoke-virtual {v0, p1, v4}, Landroid/util/SparseArray;->put(ILjava/lang/Object;)V
++
++    :cond_1
++    return-object v1
++.end method
++
++.method public static declared-synchronized get(Landroid/os/UserManager;I)Landroid/graphics/Bitmap;
++    .locals 4
++
++    const-class v0, Lio/mesalabs/unica/UserIcon;
++
++    monitor-enter v0
++
++    :try_start_0
++    const-string v1, "user"
++
++    invoke-static {v1}, Landroid/os/ServiceManager;->getService(Ljava/lang/String;)Landroid/os/IBinder;
++
++    move-result-object v1
++
++    invoke-static {v1}, Landroid/os/IUserManager$Stub;->asInterface(Landroid/os/IBinder;)Landroid/os/IUserManager;
++
++    move-result-object v1
++
++    invoke-interface {v1, p1}, Landroid/os/IUserManager;->getUserIcon(I)Landroid/os/ParcelFileDescriptor;
++
++    move-result-object v1
++
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    if-eqz v1, :cond_0
++
++    :try_start_1
++    invoke-static {v1, p1}, Lio/mesalabs/unica/UserIcon;->load(Landroid/os/ParcelFileDescriptor;I)Landroid/graphics/Bitmap;
++
++    move-result-object v2
++
++    :try_end_1
++    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
++
++    .catchall {:try_start_1 .. :try_end_1} :catchall_0
++
++    :try_start_2
++    invoke-static {v1}, Llibcore/io/IoUtils;->closeQuietly(Ljava/lang/AutoCloseable;)V
++
++    :try_end_2
++    .catchall {:try_start_2 .. :try_end_2} :catchall_0
++
++    if-eqz v2, :cond_0
++
++    monitor-exit v0
++
++    return-object v2
++
++    :catch_1
++    move-exception v2
++
++    :try_start_3
++    invoke-static {v1}, Llibcore/io/IoUtils;->closeQuietly(Ljava/lang/AutoCloseable;)V
++
++    goto :cond_0
++
++    :catch_0
++    move-exception v1
++
++    :cond_0
++    invoke-virtual {p0, p1}, Landroid/os/UserManager;->getUserIcon(I)Landroid/graphics/Bitmap;
++
++    move-result-object v1
++
++    :try_end_3
++    .catchall {:try_start_3 .. :try_end_3} :catchall_0
++
++    monitor-exit v0
++
++    return-object v1
++
++    :catchall_0
++    move-exception v1
++
++    monitor-exit v0
++
++    throw v1
++.end method
+-- 
+2.56.0
+
