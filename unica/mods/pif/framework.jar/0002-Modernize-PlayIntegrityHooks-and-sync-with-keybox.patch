@@ -1,0 +1,541 @@
+From 34813bb924d1cdbcff082dada25141982f30881c Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:05:04 +0300
+Subject: [PATCH] Modernize PlayIntegrityHooks and sync with keybox
+
+Use sun.misc.Unsafe for Build and Build.VERSION static field writes, skip isolated processes and unprovisioned setup, compare app IDs via UserHandle.getAppId in shouldBypassTaskPermission, validate keybox availability in isKeyboxActive, and expose getEffectiveSecurityPatch for attestation alignment.
+
+Co-authored-by: Akash Srivastava <akashniki@gmail.com>
+
+Co-authored-by: Yazdan Irfan <rockyazdan@gmail.com>
+
+Assisted-by: LLM
+
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../mesalabs/unica/PlayIntegrityHooks.smali   | 356 +++++++++++++++---
+ 1 file changed, 309 insertions(+), 47 deletions(-)
+
+diff --git a/smali_classes6/io/mesalabs/unica/PlayIntegrityHooks.smali b/smali_classes6/io/mesalabs/unica/PlayIntegrityHooks.smali
+index c4734660..4670fe1b 100644
+--- a/smali_classes6/io/mesalabs/unica/PlayIntegrityHooks.smali
++++ b/smali_classes6/io/mesalabs/unica/PlayIntegrityHooks.smali
+@@ -38,6 +38,8 @@
+ 
+ .field private static final blacklist TAG:Ljava/lang/String; = "PlayIntegrityHooks"
+ 
++.field private static volatile blacklist sAppliedSecurityPatch:Ljava/lang/String;
++
+ .field private static volatile blacklist sProcessName:Ljava/lang/String;
+ 
+ 
+@@ -88,6 +90,156 @@
+     return-void
+ .end method
+ 
++.method public static blacklist getEffectiveSecurityPatch()Ljava/lang/String;
++    .locals 2
++
++    sget-object v0, Lio/mesalabs/unica/PlayIntegrityHooks;->sAppliedSecurityPatch:Ljava/lang/String;
++
++    if-eqz v0, :cond_0
++
++    invoke-virtual {v0}, Ljava/lang/String;->isEmpty()Z
++
++    move-result v1
++
++    if-nez v1, :cond_0
++
++    return-object v0
++
++    :cond_0
++    sget-object v0, Landroid/os/Build$VERSION;->SECURITY_PATCH:Ljava/lang/String;
++
++    return-object v0
++.end method
++
++.method private static blacklist isDeviceProvisioned(Landroid/content/Context;)Z
++    .locals 3
++
++    const/4 v0, 0x1
++
++    if-nez p0, :cond_0
++
++    invoke-static {}, Landroid/app/ActivityThread;->currentApplication()Landroid/app/Application;
++
++    move-result-object p0
++
++    if-nez p0, :cond_0
++
++    return v0
++
++    :cond_0
++    :try_start_0
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p0
++
++    const-string v1, "device_provisioned"
++
++    invoke-static {p0, v1, v0}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result p0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    if-eqz p0, :cond_1
++
++    return v0
++
++    :cond_1
++    const/4 v0, 0x0
++
++    :catch_0
++    return v0
++.end method
++
++.method private static blacklist isKeyboxActive(Landroid/content/Context;)Z
++    .locals 4
++
++    const-string v0, "persist.sys.unica.keybox"
++
++    const/4 v1, 0x0
++
++    invoke-static {v0, v1}, Landroid/os/SemSystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    return v1
++
++    :cond_0
++    :try_start_0
++    const-string v0, "io.mesalabs.unica.KeyProviderManager"
++
++    invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v0
++
++    const-string v2, "isKeyboxAvailable"
++
++    new-array v3, v1, [Ljava/lang/Class;
++
++    invoke-virtual {v0, v2, v3}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v0
++
++    new-array v2, v1, [Ljava/lang/Object;
++
++    const/4 v3, 0x0
++
++    invoke-virtual {v0, v3, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    instance-of v2, v0, Ljava/lang/Boolean;
++
++    if-eqz v2, :cond_1
++
++    check-cast v0, Ljava/lang/Boolean;
++
++    invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
++
++    move-result p0
++    :try_end_0
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    return p0
++
++    :catchall_0
++    :cond_1
++    :try_start_1
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p0
++
++    const-string v0, "unica_keybox_data"
++
++    invoke-static {p0, v0}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    if-eqz p0, :cond_2
++
++    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
++
++    move-result p0
++    :try_end_1
++    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
++
++    if-nez p0, :cond_2
++
++    const/4 p0, 0x1
++
++    return p0
++
++    :catch_0
++    :cond_2
++    return v1
++.end method
++
+ .method private static blacklist isCallerSafetyNet()Z
+     .locals 2
+ 
+@@ -222,16 +374,34 @@
+     return-void
+ 
+     :cond_1
++    const/4 v0, 0x0
++
++    invoke-static {v0}, Lio/mesalabs/unica/PlayIntegrityHooks;->isDeviceProvisioned(Landroid/content/Context;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_3
++
++    invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->isGmsAddAccountActivityOnTop()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_2
++
++    :cond_3
++    return-void
++
++    :cond_2
+     invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->isCallerSafetyNet()Z
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_2
++    if-nez v0, :cond_4
+ 
+     :goto_0
+     return-void
+ 
+-    :cond_2
++    :cond_4
+     const-string v0, "Blocked key attestation"
+ 
+     invoke-static {v0}, Lio/mesalabs/unica/PlayIntegrityHooks;->dlog(Ljava/lang/String;)V
+@@ -244,7 +414,7 @@
+ .end method
+ 
+ .method private static blacklist setPropValue(Ljava/lang/String;Ljava/lang/Object;)V
+-    .locals 2
++    .locals 4
+ 
+     const-string v0, "Defining prop "
+ 
+@@ -283,20 +453,35 @@
+ 
+     move-result-object v0
+ 
+-    const/4 v1, 0x1
++    const-class v1, Ljava/lang/reflect/Field;
+ 
+-    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++    const-string v2, "offset"
+ 
+-    const/4 v1, 0x0
++    invoke-virtual {v1, v2}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v1
++
++    const/4 v2, 0x1
++
++    invoke-virtual {v1, v2}, Ljava/lang/reflect/Field;->setAccessible(Z)V
+ 
+-    invoke-virtual {v0, v1, p1}, Ljava/lang/reflect/Field;->set(Ljava/lang/Object;Ljava/lang/Object;)V
++    invoke-virtual {v1, v0}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
+ 
+-    const/4 p1, 0x0
++    move-result v1
++
++    int-to-long v1, v1
++
++    invoke-static {}, Lsun/misc/Unsafe;->getUnsafe()Lsun/misc/Unsafe;
++
++    move-result-object v3
++
++    invoke-virtual {v0}, Ljava/lang/reflect/Field;->getDeclaringClass()Ljava/lang/Class;
++
++    move-result-object v0
+ 
+-    invoke-virtual {v0, p1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++    invoke-virtual {v3, v0, v1, v2, p1}, Lsun/misc/Unsafe;->putObject(Ljava/lang/Object;JLjava/lang/Object;)V
+     :try_end_0
+-    .catch Ljava/lang/NoSuchFieldException; {:try_start_0 .. :try_end_0} :catch_0
+-    .catch Ljava/lang/IllegalAccessException; {:try_start_0 .. :try_end_0} :catch_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+ 
+     return-void
+ 
+@@ -325,53 +510,76 @@
+ .end method
+ 
+ .method public static blacklist setProps(Landroid/content/Context;)V
+-    .locals 2
++    .locals 3
++
++    if-eqz p0, :cond_4
++
++    invoke-static {}, Landroid/os/Process;->isIsolated()Z
+ 
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    goto :goto_0
++
++    :cond_0
+     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+ 
+-    move-result-object p0
++    move-result-object v2
+ 
+     invoke-static {}, Landroid/app/Application;->getProcessName()Ljava/lang/String;
+ 
+     move-result-object v0
+ 
+-    if-eqz p0, :cond_3
++    if-eqz v2, :cond_4
+ 
+-    if-eqz v0, :cond_3
++    if-eqz v0, :cond_4
+ 
+-    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
++    invoke-virtual {v2}, Ljava/lang/String;->isEmpty()Z
+ 
+     move-result v1
+ 
+-    if-eqz v1, :cond_0
++    if-eqz v1, :cond_1
+ 
+     goto :goto_0
+ 
+-    :cond_0
++    :cond_1
+     sput-object v0, Lio/mesalabs/unica/PlayIntegrityHooks;->sProcessName:Ljava/lang/String;
+ 
+     invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->isPIFEnabled()Z
+ 
+     move-result v0
+ 
+-    if-nez v0, :cond_1
++    if-nez v0, :cond_2
+ 
+     goto :goto_0
+ 
+-    :cond_1
++    :cond_2
+     const-string v0, "com.google.android.gms"
+ 
+-    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {v2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 
+     move-result v0
+ 
+-    if-eqz v0, :cond_2
++    if-eqz v0, :cond_3
++
++    invoke-static {p0}, Lio/mesalabs/unica/PlayIntegrityHooks;->isKeyboxActive(Landroid/content/Context;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_4
++
++    invoke-static {p0}, Lio/mesalabs/unica/PlayIntegrityHooks;->isDeviceProvisioned(Landroid/content/Context;)Z
++
++    move-result p0
++
++    if-eqz p0, :cond_4
+ 
+     invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldTryToCertifyDevice()Z
+ 
+     move-result p0
+ 
+-    if-eqz p0, :cond_3
++    if-eqz p0, :cond_4
+ 
+     const-string p0, "Spoofing build for GMS to pass CTS/Play Integrity API"
+ 
+@@ -381,24 +589,42 @@
+ 
+     return-void
+ 
+-    :cond_2
++    :cond_3
+     const-string v0, "com.android.vending"
+ 
+-    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {v2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_4
++
++    invoke-static {p0}, Lio/mesalabs/unica/PlayIntegrityHooks;->isKeyboxActive(Landroid/content/Context;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_4
++
++    invoke-static {p0}, Lio/mesalabs/unica/PlayIntegrityHooks;->isDeviceProvisioned(Landroid/content/Context;)Z
+ 
+     move-result p0
+ 
+-    if-eqz p0, :cond_3
++    if-eqz p0, :cond_4
++
++    invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->isGmsAddAccountActivityOnTop()Z
++
++    move-result p0
++
++    if-nez p0, :cond_4
+ 
+     invoke-static {}, Lio/mesalabs/unica/PlayIntegrityHooks;->spoofBuildGms()V
+ 
+-    :cond_3
++    :cond_4
+     :goto_0
+     return-void
+ .end method
+ 
+ .method private static blacklist setVersionFieldInt(Ljava/lang/String;I)V
+-    .locals 2
++    .locals 4
+ 
+     :try_start_0
+     const-class v0, Landroid/os/Build$VERSION;
+@@ -407,24 +633,35 @@
+ 
+     move-result-object v0
+ 
+-    const/4 v1, 0x1
++    const-class v1, Ljava/lang/reflect/Field;
+ 
+-    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++    const-string v2, "offset"
+ 
+-    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++    invoke-virtual {v1, v2}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+ 
+-    move-result-object p1
++    move-result-object v1
+ 
+-    const/4 v1, 0x0
++    const/4 v2, 0x1
++
++    invoke-virtual {v1, v2}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++
++    invoke-virtual {v1, v0}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++
++    move-result v1
+ 
+-    invoke-virtual {v0, v1, p1}, Ljava/lang/reflect/Field;->set(Ljava/lang/Object;Ljava/lang/Object;)V
++    int-to-long v1, v1
+ 
+-    const/4 p1, 0x0
++    invoke-static {}, Lsun/misc/Unsafe;->getUnsafe()Lsun/misc/Unsafe;
+ 
+-    invoke-virtual {v0, p1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++    move-result-object v3
++
++    invoke-virtual {v0}, Ljava/lang/reflect/Field;->getDeclaringClass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    invoke-virtual {v3, v0, v1, v2, p1}, Lsun/misc/Unsafe;->putInt(Ljava/lang/Object;JI)V
+     :try_end_0
+-    .catch Ljava/lang/NoSuchFieldException; {:try_start_0 .. :try_end_0} :catch_0
+-    .catch Ljava/lang/IllegalAccessException; {:try_start_0 .. :try_end_0} :catch_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+ 
+     return-void
+ 
+@@ -453,7 +690,7 @@
+ .end method
+ 
+ .method private static blacklist setVersionFieldString(Ljava/lang/String;Ljava/lang/String;)V
+-    .locals 2
++    .locals 4
+ 
+     :try_start_0
+     const-class v0, Landroid/os/Build$VERSION;
+@@ -462,20 +699,35 @@
+ 
+     move-result-object v0
+ 
+-    const/4 v1, 0x1
++    const-class v1, Ljava/lang/reflect/Field;
+ 
+-    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++    const-string v2, "offset"
+ 
+-    const/4 v1, 0x0
++    invoke-virtual {v1, v2}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
++
++    move-result-object v1
+ 
+-    invoke-virtual {v0, v1, p1}, Ljava/lang/reflect/Field;->set(Ljava/lang/Object;Ljava/lang/Object;)V
++    const/4 v2, 0x1
+ 
+-    const/4 p1, 0x0
++    invoke-virtual {v1, v2}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++
++    invoke-virtual {v1, v0}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
++
++    move-result v1
+ 
+-    invoke-virtual {v0, p1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
++    int-to-long v1, v1
++
++    invoke-static {}, Lsun/misc/Unsafe;->getUnsafe()Lsun/misc/Unsafe;
++
++    move-result-object v3
++
++    invoke-virtual {v0}, Ljava/lang/reflect/Field;->getDeclaringClass()Ljava/lang/Class;
++
++    move-result-object v0
++
++    invoke-virtual {v3, v0, v1, v2, p1}, Lsun/misc/Unsafe;->putObject(Ljava/lang/Object;JLjava/lang/Object;)V
+     :try_end_0
+-    .catch Ljava/lang/NoSuchFieldException; {:try_start_0 .. :try_end_0} :catch_0
+-    .catch Ljava/lang/IllegalAccessException; {:try_start_0 .. :try_end_0} :catch_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+ 
+     return-void
+ 
+@@ -563,6 +815,14 @@
+     :try_end_0
+     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+ 
++    invoke-static {p0}, Landroid/os/UserHandle;->getAppId(I)I
++
++    move-result p0
++
++    invoke-static {v1}, Landroid/os/UserHandle;->getAppId(I)I
++
++    move-result v1
++
+     if-ne p0, v1, :cond_0
+ 
+     const/4 p0, 0x1
+@@ -984,6 +1244,8 @@
+ 
+     invoke-static {v2}, Lio/mesalabs/unica/PlayIntegrityHooks;->dlog(Ljava/lang/String;)V
+ 
++    sput-object v0, Lio/mesalabs/unica/PlayIntegrityHooks;->sAppliedSecurityPatch:Ljava/lang/String;
++
+     const-string v2, "SECURITY_PATCH"
+ 
+     invoke-static {v2, v0}, Lio/mesalabs/unica/PlayIntegrityHooks;->setVersionFieldString(Ljava/lang/String;Ljava/lang/String;)V
+-- 
+2.56.0
+

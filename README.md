@@ -107,4 +107,7 @@ A special thanks goes to the following for their invaluable contributions in no 
 - **[LineageOS Team](https://www.lineageos.org/)** for their original [OTA updater implementation](https://github.com/LineageOS/android_packages_apps_Updater)
 - **[el0xren](https://github.com/el0xren)** for the [Dolby Atmos speaker floating feature](https://github.com/el0xren/Samsung_Additional_Features/tree/floatingfeature)
 - **[osm0sis](https://github.com/osm0sis)** for the Pixel Canary lookup in [PlayIntegrityFork](https://github.com/osm0sis/PlayIntegrityFork) used to update the default fingerprint
+- **[Dakkshesh](https://github.com/beakthoven)** for [TrickyStoreOSS](https://github.com/beakthoven/TrickyStoreOSS) leaf-certificate attestation patching concepts
+- **[Neoteric OS](https://github.com/Neoteric-OS/android_frameworks_base)** (**[HELLBOY017](https://github.com/HELLBOY017)** and **[Akash Srivastava](https://github.com/akash07-k)**) for the framework `KeyboxImitationHooks` and `StaticFieldWriter` (`sun.misc.Unsafe`) implementations
+- **[Yazdan Irfan](https://github.com/YazdanIrfan/UN1CA-fork)** for the `PlayIntegrityHooks` setup/provisioning and `UserHandle.getAppId` improvements
 - *All the UN1CA project forks, contributors, testers and users ❤️*
