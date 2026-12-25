@@ -1,0 +1,4 @@
+id=odrefresh
+name=Boot image compiler filter
+author=Langsdorff
+description=Compiles the boot image with the speed filter.

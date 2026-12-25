@@ -1,0 +1,17 @@
+#!/system/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ODREFRESH=/apex/com.android.art/bin/odrefresh
+
+LD_PRELOAD=/system/lib64/libodrefresh_poll.so \
+    "$ODREFRESH" --boot-image-compiler-filter=speed "$@"
+RET=$?
+
+# 0: up to date, 79: compilation required, 80: compilation successful
+case "$RET" in
+    0|79|80) exit "$RET" ;;
+esac
+
+# --compile would skip the retry after a failed attempt
+[ "$1" = "--compile" ] && set -- --force-compile
+exec "$ODREFRESH" "$@"
