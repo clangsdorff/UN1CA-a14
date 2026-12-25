@@ -1,29 +1,23 @@
-ART_APEX="$WORK_DIR/system/system/apex/com.google.android.art_compressed.apex"
-INIT_RC="$WORK_DIR/system/system/etc/init/hw/init.rc"
+ODSIGN="$WORK_DIR/system/system/bin/odsign"
 SEPOLICY="$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"
 
-if [ "$(grep -c "^    start odsign$" "$INIT_RC")" != "1" ]; then
-    ABORT "odsign start not found in /system/system/etc/init/hw/init.rc"
-fi
-if ! grep -q "^(allow init art_apex_dir (dir (mounton)))$" "$SEPOLICY"; then
-    ABORT "init mounton rule not found in /system/system/etc/selinux/plat_sepolicy.cil"
+if ! grep -q "^(typetransition odsign odrefresh_exec process odrefresh)$" "$SEPOLICY"; then
+    ABORT "odrefresh domain not found in /system/system/etc/selinux/plat_sepolicy.cil"
 fi
 
-LOG "- Adding /system/system/bin/odrefresh_speed"
-ART_VERSION="$(python3 "$MODPATH/patch_odrefresh.py" "$ART_APEX" "$WORK_DIR/system/system/bin/odrefresh_speed")" || \
-    ABORT "Failed to patch odrefresh"
-SET_METADATA "system" "system/bin/odrefresh_speed" 0 2000 755 "u:object_r:odrefresh_exec:s0"
+# /apex/com.android.art/bin/odrefresh -> /system/bin/odrefresh_speed
+HEX_PATCH "$ODSIGN" \
+    "2f617065782f636f6d2e616e64726f69642e6172742f62696e2f6f647265667265736800" \
+    "2f73797374656d2f62696e2f6f64726566726573685f7370656564000000000000000000"
 
-# The versioned path is missing once the ART APEX is updated, the stock odrefresh runs then
-if ! grep -q "odrefresh_speed" "$INIT_RC"; then
-    LOG "- Mounting odrefresh_speed in /system/system/etc/init/hw/init.rc"
-    EVAL "sed -i \"/^    start odsign$/i\\\\
-    mount none /system/bin/odrefresh_speed /apex/com.android.art@$ART_VERSION/bin/odrefresh bind\\\\
-    mount none /apex/com.android.art@$ART_VERSION/bin/odrefresh /apex/com.android.art/bin/odrefresh bind\" \"$INIT_RC\""
-fi
-if ! grep -q "init odrefresh_exec (file (mounton))" "$SEPOLICY"; then
-    LOG "- Allowing init to mount over odrefresh in /system/system/etc/selinux/plat_sepolicy.cil"
-    EVAL "sed -i \"/^(allow init art_apex_dir (dir (mounton)))$/a (allow init odrefresh_exec (file (mounton)))\" \"$SEPOLICY\""
-fi
+LOG "- Building /system/system/lib64/libodrefresh_poll.so"
+EVAL "clang --target=aarch64-linux-android -fuse-ld=lld -O2 -ffreestanding -nostdlib -shared -s \
+    -Wl,-soname,libodrefresh_poll.so \"$MODPATH/poll.c\" -o \"$WORK_DIR/system/system/lib64/libodrefresh_poll.so\"" || \
+    ABORT "Failed to build libodrefresh_poll.so"
 
-unset ART_APEX ART_VERSION INIT_RC SEPOLICY
+SET_METADATA "system" "system/lib64/libodrefresh_poll.so" 0 0 644 "u:object_r:system_lib_file:s0"
+
+LOG "- Allowing odrefresh_speed to run odrefresh in /system/system/etc/selinux/plat_sepolicy.cil"
+EVAL "sed -i \"/^(typetransition odsign odrefresh_exec process odrefresh)$/a (allow odrefresh odrefresh_exec (file (execute_no_trans)))\" \"$SEPOLICY\""
+
+unset ODSIGN SEPOLICY
