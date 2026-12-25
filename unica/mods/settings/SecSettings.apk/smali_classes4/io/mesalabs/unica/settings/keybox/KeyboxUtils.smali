@@ -655,7 +655,7 @@
 
     const/4 v8, 0x0
 
-    const/4 v11, -0x1
+    const/4 v11, 0x0
 
     goto/16 :goto_3
 
@@ -936,28 +936,43 @@
 
     move/from16 v21, v13
 
-    if-ne v11, v5, :cond_f
+    const/4 v5, -0x1
 
-    if-eqz v20, :cond_f
+    if-lt v11, v5, :cond_f
 
-    if-eqz v21, :cond_f
+    if-eqz v11, :cond_f
+
+    move/from16 v5, v20
+
+    move/from16 v6, v21
+
+    if-ne v5, v6, :cond_f
 
     if-ne v14, v15, :cond_f
 
+    if-nez v5, :cond_has_ec
+
+    if-eqz v14, :cond_f
+
+    :cond_has_ec
+    if-eqz v5, :cond_check_rsa
+
     invoke-virtual {v0}, Ljava/util/ArrayList;->isEmpty()Z
 
-    move-result v5
+    move-result v6
 
-    if-nez v5, :cond_e
+    if-eqz v6, :cond_check_rsa
+
+    goto :goto_6
+
+    :cond_check_rsa
+    if-eqz v14, :cond_c
 
     invoke-virtual {v4}, Ljava/util/ArrayList;->isEmpty()Z
 
-    move-result v5
+    move-result v6
 
-    if-eqz v5, :cond_c
-
-    # RKP keyboxes only have an ECDSA key
-    if-eqz v14, :cond_c
+    if-eqz v6, :cond_c
 
     goto :goto_6
 
@@ -977,6 +992,8 @@
     move-result-object v7
 
     :try_start_5
+    if-eqz v20, :cond_rsa_only
+
     invoke-virtual {v0}, Ljava/util/ArrayList;->getLast()Ljava/lang/Object;
 
     move-result-object v0
@@ -995,6 +1012,12 @@
 
     move-result-object v0
 
+    goto :goto_ec_done
+
+    :cond_rsa_only
+    const/4 v0, 0x0
+
+    :goto_ec_done
     if-nez v14, :cond_b
 
     move-object v4, v0
@@ -1020,6 +1043,11 @@
 
     move-result-object v4
 
+    if-nez v0, :cond_both
+
+    move-object v0, v4
+
+    :cond_both
     :goto_8
     invoke-static {v0, v5}, Ljava/util/Arrays;->equals([B[B)Z
 
@@ -1192,15 +1220,19 @@
 
     if-eqz p0, :cond_1
 
-    invoke-interface {v4}, Lorg/xmlpull/v1/XmlPullParser;->next()I
-
-    invoke-interface {v4}, Lorg/xmlpull/v1/XmlPullParser;->getText()Ljava/lang/String;
+    invoke-interface {v4}, Lorg/xmlpull/v1/XmlPullParser;->nextText()Ljava/lang/String;
 
     move-result-object p0
 
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v5
+
+    if-nez v5, :cond_1
 
     invoke-virtual {v3, p0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
     :try_end_0
