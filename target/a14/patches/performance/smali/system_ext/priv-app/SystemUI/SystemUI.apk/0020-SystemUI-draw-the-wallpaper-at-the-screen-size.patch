@@ -1,0 +1,91 @@
+From 992a001f0bec6175bdf13268847404502b22fe9f Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 02:35:54 +0300
+Subject: [PATCH] SystemUI: draw the wallpaper at the screen size
+
+The home screen wallpaper surface has the size of the image, so the
+display has to scale it. The DPP of Exynos 850 cannot scale and MSC0 is
+too slow for a large image, which leaves the wallpaper to the GPU in
+every frame of the home screen and recents animations.
+
+Create the surface at the size that covers the screen in portrait, the
+image is then scaled only once, when it is drawn. Leave the images that
+would have to be enlarged past the screen height as they are.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ ...mageEngine$$ExternalSyntheticLambda2.smali | 50 ++++++++++++++++++-
+ 1 file changed, 49 insertions(+), 1 deletion(-)
+
+diff --git a/smali_classes3/com/android/systemui/wallpaper/engines/image/ImageEngine$$ExternalSyntheticLambda2.smali b/smali_classes3/com/android/systemui/wallpaper/engines/image/ImageEngine$$ExternalSyntheticLambda2.smali
+index 67615d8..d538047 100644
+--- a/smali_classes3/com/android/systemui/wallpaper/engines/image/ImageEngine$$ExternalSyntheticLambda2.smali
++++ b/smali_classes3/com/android/systemui/wallpaper/engines/image/ImageEngine$$ExternalSyntheticLambda2.smali
+@@ -28,7 +28,7 @@
+ 
+ # virtual methods
+ .method public final accept(Ljava/lang/Object;)V
+-    .locals 3
++    .locals 7
+ 
+     iget-object v0, p0, Lcom/android/systemui/wallpaper/engines/image/ImageEngine$$ExternalSyntheticLambda2;->f$0:Lcom/android/systemui/wallpaper/engines/image/ImageEngine;
+ 
+@@ -50,6 +50,54 @@
+ 
+     move-result v1
+ 
++    invoke-virtual {v0}, Lcom/android/systemui/wallpaper/engines/WallpaperEngine;->getSourceWhich()I
++
++    move-result v3
++
++    invoke-virtual {v0}, Lcom/android/systemui/wallpaper/engines/WallpaperEngine;->getAppContext()Landroid/content/Context;
++
++    move-result-object v4
++
++    const/4 v5, 0x0
++
++    invoke-static {v4, v3, v5}, Lcom/samsung/android/wallpaper/live/sdk/utils/DisplayUtils;->getDisplaySize(Landroid/content/Context;II)Landroid/graphics/Point;
++
++    move-result-object v3
++
++    if-eqz v3, :cond_3
++
++    iget v4, v3, Landroid/graphics/Point;->x:I
++
++    iget v3, v3, Landroid/graphics/Point;->y:I
++
++    mul-int v5, v4, v1
++
++    mul-int v6, v3, v2
++
++    if-lt v5, v6, :cond_1
++
++    div-int/2addr v5, v2
++
++    goto :goto_0
++
++    :cond_1
++    div-int v4, v6, v1
++
++    move v5, v3
++
++    :goto_0
++    if-le v5, v1, :cond_2
++
++    if-gt v4, v3, :cond_3
++
++    if-gt v5, v3, :cond_3
++
++    :cond_2
++    move v2, v4
++
++    move v1, v5
++
++    :cond_3
+     invoke-interface {p0, v2, v1}, Landroid/view/SurfaceHolder;->setFixedSize(II)V
+ 
+     invoke-virtual {v0}, Lcom/android/systemui/wallpaper/engines/WallpaperEngine;->getSourceWhich()I
+-- 
+2.56.0
+
