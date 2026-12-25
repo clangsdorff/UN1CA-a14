@@ -9,6 +9,14 @@ if [[ "$PATH" != "$UNICA_PATH:"* ]]; then
 fi
 unset UNICA_PATH
 
+# ld.lld is only available in the Android NDK
+if ! type ld.lld &> /dev/null; then
+    for d in "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/ndk/*/toolchains/llvm/prebuilt/*/bin; do
+        [ -x "$d/ld.lld" ] && export PATH="$PATH:$d" && break
+    done
+    unset d
+fi
+
 # Both MacPorts and Java follow the system language otherwise
 export LC_ALL="en_US.UTF-8"
 export JAVA_TOOL_OPTIONS="-Duser.language=en -Duser.country=US"
