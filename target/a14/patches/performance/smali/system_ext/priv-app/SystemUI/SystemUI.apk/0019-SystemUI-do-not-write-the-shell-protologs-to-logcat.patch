@@ -1,0 +1,32 @@
+From 4f62a367c00ab9eb90b82b03d64bc51671a866ef Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:20:31 +0300
+Subject: [PATCH] SystemUI: do not write the shell protologs to logcat
+
+ShellProtoLogGroup leaves logcat on by default for ten groups, so their
+messages are formatted and written to logcat during window transitions,
+mostly on wmshell.main. Default it to off; the groups can still be
+enabled with the protolog enable-text command.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../com/android/wm/shell/protolog/ShellProtoLogGroup.smali      | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/smali_classes3/com/android/wm/shell/protolog/ShellProtoLogGroup.smali b/smali_classes3/com/android/wm/shell/protolog/ShellProtoLogGroup.smali
+index ec4cc33..9cb201d 100644
+--- a/smali_classes3/com/android/wm/shell/protolog/ShellProtoLogGroup.smali
++++ b/smali_classes3/com/android/wm/shell/protolog/ShellProtoLogGroup.smali
+@@ -456,8 +456,6 @@
+ 
+     iput-boolean p4, p0, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->mLogToProto:Z
+ 
+-    iput-boolean p5, p0, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->mLogToLogcat:Z
+-
+     iput-object p6, p0, Lcom/android/wm/shell/protolog/ShellProtoLogGroup;->mTag:Ljava/lang/String;
+ 
+     return-void
+-- 
+2.56.0
+
