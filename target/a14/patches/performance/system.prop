@@ -1,0 +1,5 @@
+# Leave half of the cores to the UI while apps are compiled in the background
+dalvik.vm.background-dex2oat-cpu-set=0,1,2,3
+dalvik.vm.background-dex2oat-threads=4
+# Run the UI and render threads of the top app before the other work
+sys.use_fifo_ui=1
