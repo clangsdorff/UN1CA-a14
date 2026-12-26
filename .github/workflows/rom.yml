@@ -45,15 +45,6 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Check the pixeldrain key
-        env:
-          PIXELDRAIN_API_KEY: ${{ secrets.PIXELDRAIN_API_KEY }}
-        run: |
-          if ! curl -sSf --retry 3 -o /dev/null -K - https://pixeldrain.com/api/user <<< "user = \":$PIXELDRAIN_API_KEY\""; then
-            echo "::error::Set the PIXELDRAIN_API_KEY secret to a valid key"
-            exit 1
-          fi
-
       - name: Set up the platform key
         env:
           PK8: ${{ secrets.ROM_SIGNING_KEY_PK8 }}
@@ -305,25 +296,29 @@ jobs:
       # The artifact storage of a free account is too small for the zip
       - name: Upload the ROM zip
         env:
-          PIXELDRAIN_API_KEY: ${{ secrets.PIXELDRAIN_API_KEY }}
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
         run: |
           cd out/artifact
           zip=(*.zip)
+          auth=""
+          # Without a token gofile uploads to a new guest account
+          [ -z "$GOFILE_TOKEN" ] || auth="header = \"Authorization: Bearer $GOFILE_TOKEN\""
           for i in 1 2 3; do
-            curl -sS --fail-with-body -K - -T "${zip[0]}" "https://pixeldrain.com/api/file/${zip[0]}" \
-              <<< "user = \":$PIXELDRAIN_API_KEY\"" > "$RUNNER_TEMP/upload.json" && break
+            curl -sS --fail-with-body -K - -F "file=@${zip[0]}" https://upload.gofile.io/uploadfile \
+              <<< "$auth" > "$RUNNER_TEMP/upload.json" &&
+              jq -e '.status == "ok"' "$RUNNER_TEMP/upload.json" > /dev/null && break
             cat "$RUNNER_TEMP/upload.json"
             [ "$i" -lt 3 ] || exit 1
             sleep 30
           done
-          id="$(jq -er .id "$RUNNER_TEMP/upload.json")"
-          size="$(curl -sSf --retry 3 "https://pixeldrain.com/api/file/$id/info" | jq -r .size)"
-          if [ "$size" != "$(stat -c %s "${zip[0]}")" ]; then
-            echo "::error::The uploaded file has a size of $size"
+          url="$(jq -er .data.downloadPage "$RUNNER_TEMP/upload.json")"
+          md5="$(jq -er .data.md5 "$RUNNER_TEMP/upload.json")"
+          if [ "$md5" != "$(md5sum "${zip[0]}" | cut -d " " -f 1)" ]; then
+            echo "::error::The uploaded file has a MD5 of $md5"
             exit 1
           fi
           {
-            echo "[${zip[0]}](https://pixeldrain.com/u/$id)"
+            echo "[${zip[0]}]($url)"
             echo
             echo "SHA-256: \`$(cut -d " " -f 1 "${zip[0]}.sha256")\`"
           } | tee -a "$GITHUB_STEP_SUMMARY"
