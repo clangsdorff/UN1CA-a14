@@ -1,146 +1,70 @@
-From 7cf693c9e91909663c730e89273661e9d34187bd Mon Sep 17 00:00:00 2001
+From 820911d333a3de99c49c1980a8f0694940998fa3 Mon Sep 17 00:00:00 2001
 From: Salvo Giangreco <giangrecosalvo9@gmail.com>
-Date: Thu, 2 Oct 2025 20:48:54 +0200
+Date: Sat, 26 Dec 2026 23:11:29 +0300
 Subject: [PATCH] Introduce PlayIntegrityHooks
 
+Port ActivityTaskManagerService task permission bypass for PlayIntegrityHooks from ProjectDozG.
+
+Co-authored-by: Dai-doz <leduydai181212@gmail.com>
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 ---
- .../wm/ActivityTaskManagerService.smali       | 42 +++++++++++++------
- 1 file changed, 30 insertions(+), 12 deletions(-)
+ .../wm/ActivityTaskManagerService.smali       | 20 +++++++++++++++++++
+ 1 file changed, 20 insertions(+)
 
 diff --git a/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali b/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
-index a6a0faebd..2052d1a4c 100644
+index 57219f86..41eac6e5 100644
 --- a/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
 +++ b/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
-@@ -6766,10 +6766,19 @@
- .method public final getFocusedRootTaskInfo()Landroid/app/ActivityTaskManager$RootTaskInfo;
+@@ -15636,6 +15636,14 @@
      .locals 5
  
+     .line 1
 +    iget-object v0, p0, Lcom/android/server/wm/ActivityTaskManagerService;->mContext:Landroid/content/Context;
 +
 +    invoke-static {v0}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldBypassTaskPermission(Landroid/content/Context;)Z
 +
 +    move-result v0
 +
-+    if-nez v0, :cond_0
++    if-nez v0, :cond_pif_root_task
 +
      const-string/jumbo v0, "getFocusedRootTaskInfo()"
  
+     .line 2
+@@ -15643,6 +15651,8 @@
+     .line 4
      invoke-static {v0}, Lcom/android/server/wm/ActivityTaskManagerService;->enforceTaskPermission(Ljava/lang/String;)V
  
-+    :cond_0
-     invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
- 
-     move-result-wide v0
-@@ -6792,7 +6801,7 @@
- 
-     const/4 v4, 0x0
- 
--    if-eqz v3, :cond_1
-+    if-eqz v3, :cond_2
- 
-     iget-object p0, p0, Lcom/android/server/wm/ActivityTaskManagerService;->mRootWindowContainer:Lcom/android/server/wm/RootWindowContainer;
- 
-@@ -6802,13 +6811,13 @@
- 
-     move-result-object p0
- 
--    if-eqz p0, :cond_0
-+    if-eqz p0, :cond_1
- 
-     invoke-static {p0}, Lcom/android/server/wm/RootWindowContainer;->getRootTaskInfo(Lcom/android/server/wm/Task;)Landroid/app/ActivityTaskManager$RootTaskInfo;
- 
-     move-result-object v4
- 
--    :cond_0
-+    :cond_1
-     monitor-exit v2
-     :try_end_1
-     .catchall {:try_start_1 .. :try_end_1} :catchall_0
-@@ -6825,7 +6834,7 @@
- 
-     goto :goto_1
- 
--    :cond_1
-+    :cond_2
-     :try_start_2
-     monitor-exit v2
- 
-@@ -12876,17 +12885,26 @@
- .method public final registerTaskStackListener(Landroid/app/ITaskStackListener;)V
++    :cond_pif_root_task
++
+     .line 5
+     .line 6
+     .line 7
+@@ -31020,6 +31030,14 @@
      .locals 2
  
+     .line 1
 +    iget-object v0, p0, Lcom/android/server/wm/ActivityTaskManagerService;->mContext:Landroid/content/Context;
 +
 +    invoke-static {v0}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldBypassTaskPermission(Landroid/content/Context;)Z
 +
 +    move-result v0
 +
-+    if-nez v0, :cond_0
++    if-nez v0, :cond_pif_task_listener
 +
      const-string/jumbo v0, "registerTaskStackListener()"
  
+     .line 2
+@@ -31027,6 +31045,8 @@
+     .line 4
      invoke-static {v0}, Lcom/android/server/wm/ActivityTaskManagerService;->enforceTaskPermission(Ljava/lang/String;)V
  
-+    :cond_0
-     iget-object p0, p0, Lcom/android/server/wm/ActivityTaskManagerService;->mTaskChangeNotificationController:Lcom/android/server/wm/TaskChangeNotificationController;
- 
-     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
- 
-     instance-of v0, p1, Landroid/os/Binder;
- 
--    if-eqz v0, :cond_2
-+    if-eqz v0, :cond_3
- 
-     iget-object v0, p0, Lcom/android/server/wm/TaskChangeNotificationController;->mLocalTaskStackListeners:Ljava/util/ArrayList;
- 
-@@ -12899,11 +12917,11 @@
- 
-     move-result v1
- 
--    if-nez v1, :cond_1
-+    if-nez v1, :cond_2
- 
-     instance-of v1, p1, Landroid/app/TaskStackListener;
- 
--    if-eqz v1, :cond_0
-+    if-eqz v1, :cond_1
- 
-     move-object v1, p1
- 
-@@ -12918,13 +12936,13 @@
- 
-     goto :goto_1
- 
--    :cond_0
-+    :cond_1
-     :goto_0
-     iget-object p0, p0, Lcom/android/server/wm/TaskChangeNotificationController;->mLocalTaskStackListeners:Ljava/util/ArrayList;
- 
-     invoke-virtual {p0, p1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
- 
--    :cond_1
-+    :cond_2
-     monitor-exit v0
- 
-     return-void
-@@ -12936,14 +12954,14 @@
- 
-     throw p0
- 
--    :cond_2
--    if-eqz p1, :cond_3
-+    :cond_3
-+    if-eqz p1, :cond_4
- 
-     iget-object p0, p0, Lcom/android/server/wm/TaskChangeNotificationController;->mRemoteTaskStackListeners:Landroid/os/RemoteCallbackList;
- 
-     invoke-virtual {p0, p1}, Landroid/os/RemoteCallbackList;->register(Landroid/os/IInterface;)Z
- 
--    :cond_3
-+    :cond_4
-     return-void
- .end method
- 
++    :cond_pif_task_listener
++
+     .line 5
+     .line 6
+     .line 7
 -- 
-2.51.0
+2.56.0
 
