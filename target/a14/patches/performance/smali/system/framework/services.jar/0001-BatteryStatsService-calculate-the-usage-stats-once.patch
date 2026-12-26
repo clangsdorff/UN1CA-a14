@@ -1,0 +1,116 @@
+From a60c8a85de83486bacac57aaa470f70197d1cfe1 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 14:04:48 +0300
+Subject: [PATCH] BatteryStatsService: calculate the usage stats once
+
+The first getSemBatteryUsageStats() call after a boot throws its result
+away and calculates it again. The history is replayed for that, on an
+Exynos 850 it took 8.5 s with the BatteryStatsImpl lock held and gave
+the same value.
+
+Assisted-by: LLM
+Signed-off-by: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+---
+ .../server/am/BatteryStatsService.smali       | 86 -------------------
+ 1 file changed, 86 deletions(-)
+
+diff --git a/smali/com/android/server/am/BatteryStatsService.smali b/smali/com/android/server/am/BatteryStatsService.smali
+index c8d8ab2..48d3d8e 100644
+--- a/smali/com/android/server/am/BatteryStatsService.smali
++++ b/smali/com/android/server/am/BatteryStatsService.smali
+@@ -5590,92 +5590,6 @@
+     const/4 v1, 0x1
+ 
+     iput-boolean v1, v0, Lcom/android/server/power/stats/SemBatteryUsageStatsProvider;->mIsInitialized:Z
+-
+-    const-string/jumbo v1, "SemBatteryUsageStatsProvider"
+-
+-    const-string/jumbo v2, "May received wrong BatteryUsageStats when get data immediately."
+-
+-    invoke-static {v1, v2}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    const-string/jumbo v1, "SemBatteryUsageStatsProvider"
+-
+-    new-instance v2, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string v6, "Components power: "
+-
+-    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2, v7, v8}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-static {v1, v2}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    invoke-virtual {v3}, Landroid/os/BatteryUsageStats;->close()V
+-
+-    iget-object v1, v0, Lcom/android/server/power/stats/SemBatteryUsageStatsProvider;->mBatteryUsageStatsProvider:Lcom/android/server/power/stats/BatteryUsageStatsProvider;
+-
+-    iget-object v2, v0, Lcom/android/server/power/stats/SemBatteryUsageStatsProvider;->mStats:Lcom/android/server/power/stats/BatteryStatsImpl;
+-
+-    new-instance v6, Landroid/os/BatteryUsageStatsQuery$Builder;
+-
+-    invoke-direct {v6}, Landroid/os/BatteryUsageStatsQuery$Builder;-><init>()V
+-
+-    const-wide/16 v7, 0x0
+-
+-    invoke-virtual {v6, v7, v8}, Landroid/os/BatteryUsageStatsQuery$Builder;->setMaxStatsAgeMs(J)Landroid/os/BatteryUsageStatsQuery$Builder;
+-
+-    move-result-object v6
+-
+-    invoke-virtual {v6}, Landroid/os/BatteryUsageStatsQuery$Builder;->includePowerModels()Landroid/os/BatteryUsageStatsQuery$Builder;
+-
+-    move-result-object v6
+-
+-    invoke-virtual {v6}, Landroid/os/BatteryUsageStatsQuery$Builder;->includeProcessStateData()Landroid/os/BatteryUsageStatsQuery$Builder;
+-
+-    move-result-object v6
+-
+-    invoke-virtual {v6}, Landroid/os/BatteryUsageStatsQuery$Builder;->includeScreenStateData()Landroid/os/BatteryUsageStatsQuery$Builder;
+-
+-    move-result-object v6
+-
+-    invoke-virtual {v6}, Landroid/os/BatteryUsageStatsQuery$Builder;->includePowerStateData()Landroid/os/BatteryUsageStatsQuery$Builder;
+-
+-    move-result-object v6
+-
+-    invoke-virtual {v6}, Landroid/os/BatteryUsageStatsQuery$Builder;->build()Landroid/os/BatteryUsageStatsQuery;
+-
+-    move-result-object v6
+-
+-    invoke-virtual {v1, v2, v6}, Lcom/android/server/power/stats/BatteryUsageStatsProvider;->getBatteryUsageStats(Lcom/android/server/power/stats/BatteryStatsImpl;Landroid/os/BatteryUsageStatsQuery;)Landroid/os/BatteryUsageStats;
+-
+-    move-result-object v3
+-
+-    invoke-static {v3}, Lcom/android/server/power/stats/SemBatteryUsageStatsProvider;->updateDeviceScopeComponentPower(Landroid/os/BatteryUsageStats;)D
+-
+-    move-result-wide v7
+-
+-    const-string/jumbo v1, "SemBatteryUsageStatsProvider"
+-
+-    new-instance v2, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string/jumbo v6, "Re-updated components power: "
+-
+-    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2, v7, v8}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-static {v1, v2}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;)I
+     :try_end_1
+     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
+     .catchall {:try_start_1 .. :try_end_1} :catchall_0
+-- 
+2.56.0
+
