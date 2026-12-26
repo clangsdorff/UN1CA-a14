@@ -1,0 +1,4 @@
+id=sched
+name=Scheduler tuning
+author=clangsdorff
+description=Raise the CPU weight of the UI groups and lower the background one.
