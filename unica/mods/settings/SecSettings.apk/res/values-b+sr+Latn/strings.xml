@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">Dozvoli vraćanje aplikacija na stariju verziju</string>
     <string name="unica_allow_sdkbypass_title">Onemogući blokiranje aplikacija sa starim ciljnim SDK-om</string>
     <string name="unica_asks_title">Onemogući ASKS</string>
-    <string name="unica_boot_sound_title">Pusti zvuk tokom pokretanja uređaja</string>
     <string name="unica_device_name_title">Ime uređaja</string>
     <string name="unica_dialog_reboot_msg">Da biste primenili promene, potrebno je ponovno pokretanje.</string>
     <string name="unica_dialog_reboot_negative">Ne sada</string>

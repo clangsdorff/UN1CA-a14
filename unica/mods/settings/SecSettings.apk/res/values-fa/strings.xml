@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">اجازه نصب برنامه با نسخه پایین</string>
     <string name="unica_allow_sdkbypass_title">رفع محدودیت نصب برنامه با SDK پایین</string>
     <string name="unica_asks_title">غیرفعال کردن ASKS</string>
-    <string name="unica_boot_sound_title">پخش صدا هنگام روشن شدن</string>
     <string name="unica_device_name_title">نام دستگاه</string>
     <string name="unica_dialog_reboot_msg">برای اعمال تغییرات، راه‌اندازی مجدد لازم است.</string>
     <string name="unica_dialog_reboot_negative">الان نه</string>

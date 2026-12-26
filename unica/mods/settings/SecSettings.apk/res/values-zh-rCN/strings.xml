@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">允许应用降级安装</string>
     <string name="unica_allow_sdkbypass_title">允许安装低SDK版本应用</string>
     <string name="unica_asks_title">禁用ASKS</string>
-    <string name="unica_boot_sound_title">开机音效</string>
     <string name="unica_device_name_title">设备名称</string>
     <string name="unica_dialog_reboot_msg">要应用这些更改，需要重新启动。</string>
     <string name="unica_dialog_reboot_negative">以后再说</string>

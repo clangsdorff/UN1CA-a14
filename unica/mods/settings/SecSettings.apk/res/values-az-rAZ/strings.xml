@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">Tətbiq versiyasının aşağı salınmasına icazə ver</string>
     <string name="unica_allow_sdkbypass_title">Tətbiqlərdə SDK versiya məhdudiyyətini deaktiv et</string>
     <string name="unica_asks_title">ASKS-i deaktiv et</string>
-    <string name="unica_boot_sound_title">Telefonu başladarkən səs effektini çal</string>
     <string name="unica_device_name_title">Cihaz adı</string>
     <string name="unica_dialog_reboot_msg">Dəyişiklikləri tətbiq etmək üçün yenidən başlatma tələb olunur.</string>
     <string name="unica_dialog_reboot_negative">İndi yox</string>

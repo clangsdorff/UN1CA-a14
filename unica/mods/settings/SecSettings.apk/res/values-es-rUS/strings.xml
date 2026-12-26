@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">Permitir degradación de aplicaciones</string>
     <string name="unica_allow_sdkbypass_title">Desactivar bloqueo de objetivo SDK bajo</string>
     <string name="unica_asks_title">Desactivar ASKS</string>
-    <string name="unica_boot_sound_title">Reproducir sonido al encender</string>
     <string name="unica_device_name_title">Nombre del dispositivo</string>
     <string name="unica_dialog_reboot_msg">Para poder aplicar los cambios, es necesario reiniciar.</string>
     <string name="unica_dialog_reboot_negative">Ahora no</string>

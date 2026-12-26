@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">"Autoriser la rétrogradation d'application"</string>
     <string name="unica_allow_sdkbypass_title">Désactiver le blocage des applis ciblant un SDK trop ancien</string>
     <string name="unica_asks_title">Désactiver ASKS</string>
-    <string name="unica_boot_sound_title">"Jouer l'effet sonore au démarrage"</string>
     <string name="unica_device_name_title">"Nom de l'appareil"</string>
     <string name="unica_dialog_reboot_msg">"Pour appliquer les modifications, un redémarrage de l'appareil est requis."</string>
     <string name="unica_dialog_reboot_negative">Pas maintenant</string>

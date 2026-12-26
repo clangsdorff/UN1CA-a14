@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">Να επιτρέπεται η υποβάθμιση εφαρμογών</string>
     <string name="unica_allow_sdkbypass_title">Απενεργοποίηση αποκλεισμού χαμηλού Target SDK</string>
     <string name="unica_asks_title">Απενεργοποίηση ASKS</string>
-    <string name="unica_boot_sound_title">Αναπαραγωγή ήχου εκκίνησης</string>
     <string name="unica_device_name_title">Όνομα συσκευής</string>
     <string name="unica_dialog_reboot_msg">Για να εφαρμοστούν οι αλλαγές, απαιτείται επανεκκίνηση.</string>
     <string name="unica_dialog_reboot_negative">Όχι τώρα</string>

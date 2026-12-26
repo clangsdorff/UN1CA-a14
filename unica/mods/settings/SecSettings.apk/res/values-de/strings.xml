@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">App-Downgrade erlauben</string>
     <string name="unica_allow_sdkbypass_title">Blockierung von Apps mit zu niedrigem Target-SDK deaktivieren</string>
     <string name="unica_asks_title">ASKS deaktivieren</string>
-    <string name="unica_boot_sound_title">Soundeffekt beim Hochfahren abspielen</string>
     <string name="unica_device_name_title">Gerätename</string>
     <string name="unica_dialog_reboot_msg">Um die Änderungen anzuwenden, wird ein Neustart benötigt.</string>
     <string name="unica_dialog_reboot_negative">Später</string>

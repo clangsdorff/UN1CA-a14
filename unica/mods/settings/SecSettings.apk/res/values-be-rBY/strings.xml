@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">Дазволіць паніжэнне версіі прыкладання</string>
     <string name="unica_allow_sdkbypass_title">Адключыць блакіроўку нізкага мэтавага SDK</string>
     <string name="unica_asks_title">Адключыць ASKS</string>
-    <string name="unica_boot_sound_title">Гук уключэння прылады</string>
     <string name="unica_device_name_title">Імя прылады</string>
     <string name="unica_dialog_reboot_msg">Для прымянення змяненняў неабходная перазагрузка.</string>
     <string name="unica_dialog_reboot_negative">Не зараз</string>

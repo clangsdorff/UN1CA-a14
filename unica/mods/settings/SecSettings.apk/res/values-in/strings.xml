@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">Izinkan penurunan versi aplikasi</string>
     <string name="unica_allow_sdkbypass_title">Nonaktifkan blokir SDK target rendah</string>
     <string name="unica_asks_title">Nonaktifkan ASKS</string>
-    <string name="unica_boot_sound_title">Aktifkan suara saat dihidupkan</string>
     <string name="unica_device_name_title">Nama perangkat</string>
     <string name="unica_dialog_reboot_msg">Untuk menerapkan perubahan, diperlukan memulai ulang.</string>
     <string name="unica_dialog_reboot_negative">Tidak sekarang</string>

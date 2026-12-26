@@ -3,7 +3,6 @@
     <string name="unica_allow_downgrade_title">앱 다운그레이드 허용</string>
     <string name="unica_allow_sdkbypass_title">낮은 대상의 SDK 차단 해제</string>
     <string name="unica_asks_title">ASKS 비활성화</string>
-    <string name="unica_boot_sound_title">부팅 소리 활성화</string>
     <string name="unica_device_name_title">기기 이름</string>
     <string name="unica_dialog_reboot_msg">변경 사항을 적용하려면 재시작해야 합니다.</string>
     <string name="unica_dialog_reboot_negative">나중에</string>
