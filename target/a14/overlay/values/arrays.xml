@@ -101,4 +101,10 @@
         <item>3000</item>
         <item>4000</item>
     </integer-array>
+    <string-array name="config_defaultPinnerServiceFiles" translatable="false">
+        <item>/system/bin/surfaceflinger</item>
+        <item>/system/lib64/libhwui.so</item>
+        <item>/system/lib64/libgui.so</item>
+        <item>/system/lib64/libinputflinger.so</item>
+    </string-array>
 </resources>
