@@ -111,4 +111,5 @@ A special thanks goes to the following for their invaluable contributions in no 
 - **[Dakkshesh](https://github.com/beakthoven)** for [TrickyStoreOSS](https://github.com/beakthoven/TrickyStoreOSS) leaf-certificate attestation patching concepts
 - **[Neoteric OS](https://github.com/Neoteric-OS/android_frameworks_base)** (**[HELLBOY017](https://github.com/HELLBOY017)** and **[Akash Srivastava](https://github.com/akash07-k)**) for the framework `KeyboxImitationHooks` and `StaticFieldWriter` (`sun.misc.Unsafe`) implementations
 - **[Yazdan Irfan](https://github.com/YazdanIrfan/UN1CA-fork)** for the `PlayIntegrityHooks` setup/provisioning and `UserHandle.getAppId` improvements
+- **[Dai-doz](https://github.com/Dai-doz/ProjectDozG-Tools)** for the One UI 8.5 `KeyboxImitationHooks`, `PlayIntegrityHooks`, and `prophide` ports and multidex rebalancing
 - *All the UN1CA project forks, contributors, testers and users ❤️*
